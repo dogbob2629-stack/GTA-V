@@ -1,0 +1,77 @@
+extends CharacterBody3D
+
+@export var walk_speed: float = 5.5
+@export var sprint_speed: float = 8.5
+@export var mouse_sensitivity: float = 0.0022
+@export var jump_velocity: float = 4.5
+
+var camera_pivot: Node3D
+var camera: Camera3D
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+func _ready() -> void:
+	_add_body_visuals()
+	_setup_camera()
+	if not OS.has_feature("headless"):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotate_y(-event.relative.x * mouse_sensitivity)
+		camera_pivot.rotation.x = clampf(
+			camera_pivot.rotation.x - event.relative.y * mouse_sensitivity,
+			deg_to_rad(-75.0),
+			deg_to_rad(75.0)
+		)
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	elif Input.is_action_just_pressed("jump"):
+		velocity.y = jump_velocity
+
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
+	var speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	if direction:
+		velocity.x = direction.x * speed
+		velocity.z = direction.z * speed
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, walk_speed * 7.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, walk_speed * 7.0 * delta)
+	move_and_slide()
+
+func _add_body_visuals() -> void:
+	var collision := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.38
+	capsule.height = 1.8
+	collision.shape = capsule
+	collision.position.y = 0.9
+	add_child(collision)
+
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.38
+	mesh.height = 1.8
+	mesh_instance.mesh = mesh
+	mesh_instance.position.y = 0.9
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.12, 0.28, 0.52)
+	mesh_instance.material_override = material
+	add_child(mesh_instance)
+
+func _setup_camera() -> void:
+	camera_pivot = Node3D.new()
+	camera_pivot.name = "CameraPivot"
+	camera_pivot.position.y = 1.55
+	add_child(camera_pivot)
+	camera = Camera3D.new()
+	camera.name = "PlayerCamera"
+	camera.current = true
+	camera.fov = 78.0
+	camera_pivot.add_child(camera)
