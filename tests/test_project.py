@@ -22,6 +22,7 @@ class ProjectFoundationTests(unittest.TestCase):
         project = (ROOT / "project.godot").read_text(encoding="utf-8")
         scene = (ROOT / "scenes/main.tscn").read_text(encoding="utf-8")
         self.assertIn('run/main_scene="res://scenes/main.tscn"', project)
+        self.assertIn("window/handheld/orientation=0", project)
         self.assertIn('res://scripts/main.gd', scene)
 
     def test_gameplay_scripts_have_expected_entry_points(self):
