@@ -17,7 +17,9 @@ var _joystick_center := Vector2.ZERO
 var _joystick_radius := 68.0
 var _root: Control
 var _base: Panel
+var _base_style: StyleBoxFlat
 var _knob: Panel
+var _knob_style: StyleBoxFlat
 var _sprint_button: Button
 var _jump_button: Button
 
@@ -40,21 +42,21 @@ func _build_joystick() -> void:
 	_base = Panel.new()
 	_base.name = "JoystickBase"
 	_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var base_style := StyleBoxFlat.new()
-	base_style.bg_color = Color(0.06, 0.09, 0.14, 0.34)
-	base_style.border_color = Color(0.8, 0.88, 1.0, 0.45)
-	base_style.set_border_width_all(2)
-	base_style.set_corner_radius_all(78)
-	_base.add_theme_stylebox_override("panel", base_style)
+	_base_style = StyleBoxFlat.new()
+	_base_style.bg_color = Color(0.06, 0.09, 0.14, 0.34)
+	_base_style.border_color = Color(0.8, 0.88, 1.0, 0.45)
+	_base_style.set_border_width_all(2)
+	_base_style.set_corner_radius_all(78)
+	_base.add_theme_stylebox_override("panel", _base_style)
 	_root.add_child(_base)
 
 	_knob = Panel.new()
 	_knob.name = "JoystickKnob"
 	_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var knob_style := StyleBoxFlat.new()
-	knob_style.bg_color = Color(0.65, 0.78, 0.95, 0.58)
-	knob_style.set_corner_radius_all(33)
-	_knob.add_theme_stylebox_override("panel", knob_style)
+	_knob_style = StyleBoxFlat.new()
+	_knob_style.bg_color = Color(0.65, 0.78, 0.95, 0.58)
+	_knob_style.set_corner_radius_all(33)
+	_knob.add_theme_stylebox_override("panel", _knob_style)
 	_root.add_child(_knob)
 
 func _build_action_buttons() -> void:
@@ -95,10 +97,13 @@ func _layout_controls() -> void:
 	_joystick_center = Vector2(maxf(18.0, 112.0 * scale_factor), screen.y - maxf(18.0, 118.0 * scale_factor))
 	_base.size = base_size
 	_base.position = _joystick_center - base_size / 2.0
-	_base.add_theme_stylebox_override("panel", _base.get_theme_stylebox("panel").duplicate())
+	_base_style.set_corner_radius_all(78.0 * scale_factor)
+	_knob_style.set_corner_radius_all(33.0 * scale_factor)
 	_knob.size = knob_size
 	_knob.position = _joystick_center - knob_size / 2.0
 	var button_size := BUTTON_SIZE * scale_factor
+	_sprint_button.custom_minimum_size = button_size
+	_jump_button.custom_minimum_size = button_size
 	_sprint_button.size = button_size
 	_jump_button.size = button_size
 	_sprint_button.position = Vector2(screen.x - button_size.x * 2.2, screen.y - button_size.y * 2.25)
