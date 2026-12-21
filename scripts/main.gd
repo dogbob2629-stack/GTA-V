@@ -1,0 +1,53 @@
+extends Node3D
+
+const CityWorld = preload("res://scripts/city_world.gd")
+const PlayerController = preload("res://scripts/player_controller.gd")
+
+func _ready() -> void:
+	_build_environment()
+	var city := CityWorld.new()
+	city.name = "CityWorld"
+	add_child(city)
+
+	var player := PlayerController.new()
+	player.name = "Player"
+	player.position = Vector3(0, 1.2, 8)
+	add_child(player)
+	_build_hud()
+
+func _build_environment() -> void:
+	var environment_node := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.18, 0.38, 0.68)
+	sky_material.sky_horizon_color = Color(0.72, 0.79, 0.86)
+	sky_material.ground_bottom_color = Color(0.12, 0.15, 0.18)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.72, 0.78, 0.9)
+	environment.ambient_light_energy = 0.7
+	environment_node.environment = environment
+	add_child(environment_node)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -32, 0)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = true
+	add_child(sun)
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "HUD"
+	add_child(layer)
+	var label := Label.new()
+	label.text = "GTA-V  |  ПРОТОТИП\nWASD — движение   Shift — ускорение   Мышь — обзор   Esc — курсор"
+	label.position = Vector2(18, 18)
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", Color(1, 1, 1))
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(label)
