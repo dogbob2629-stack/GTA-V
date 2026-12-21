@@ -11,6 +11,7 @@ class ProjectFoundationTests(unittest.TestCase):
             "scenes/main.tscn",
             "scripts/main.gd",
             "scripts/player_controller.gd",
+            "scripts/mobile_controls.gd",
             "scripts/city_world.gd",
         ]
         for relative in required:
@@ -30,6 +31,14 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn('Input.get_vector', player)
         self.assertIn("func _build_buildings", world)
         self.assertIn("rng.seed = 2629", world)
+
+    def test_mobile_controls_are_wired_for_ios(self):
+        main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+        mobile = (ROOT / "scripts/mobile_controls.gd").read_text(encoding="utf-8")
+        self.assertIn('OS.has_feature("ios")', main)
+        self.assertIn("movement_changed", mobile)
+        self.assertIn("look_changed", mobile)
+        self.assertIn("jump_requested", mobile)
 
 
 if __name__ == "__main__":
