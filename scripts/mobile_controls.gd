@@ -1,11 +1,14 @@
 extends CanvasLayer
-## Простое сенсорное управление для телефонов.
-## Левая часть экрана управляет движением, правая — обзором камеры.
+## Сенсорное управление для телефонов.
+## Левая зона управляет движением, правая — обзором камеры.
 
 signal movement_changed(value: Vector2)
 signal look_changed(delta: Vector2)
 signal sprint_changed(active: bool)
 signal jump_requested
+
+const JOYSTICK_SIZE := 156.0
+const BUTTON_SIZE := Vector2(104.0, 64.0)
 
 var _joystick_touch := -1
 var _look_touch := -1
@@ -13,6 +16,7 @@ var _joystick_vector := Vector2.ZERO
 var _joystick_center := Vector2.ZERO
 var _joystick_radius := 68.0
 var _root: Control
+var _base: Panel
 var _knob: Panel
 var _sprint_button: Button
 var _jump_button: Button
@@ -28,22 +32,24 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout_controls)
 	_layout_controls()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_reset_touch_state()
+
 func _build_joystick() -> void:
-	var base := Panel.new()
-	base.name = "JoystickBase"
-	base.size = Vector2(156, 156)
-	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_base = Panel.new()
+	_base.name = "JoystickBase"
+	_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var base_style := StyleBoxFlat.new()
 	base_style.bg_color = Color(0.06, 0.09, 0.14, 0.34)
 	base_style.border_color = Color(0.8, 0.88, 1.0, 0.45)
 	base_style.set_border_width_all(2)
 	base_style.set_corner_radius_all(78)
-	base.add_theme_stylebox_override("panel", base_style)
-	_root.add_child(base)
+	_base.add_theme_stylebox_override("panel", base_style)
+	_root.add_child(_base)
 
 	_knob = Panel.new()
 	_knob.name = "JoystickKnob"
-	_knob.size = Vector2(66, 66)
 	_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var knob_style := StyleBoxFlat.new()
 	knob_style.bg_color = Color(0.65, 0.78, 0.95, 0.58)
@@ -61,16 +67,20 @@ func _build_action_buttons() -> void:
 func _make_action_button(caption: String) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(104, 64)
+	button.custom_minimum_size = BUTTON_SIZE
 	button.add_theme_font_size_override("font_size", 16)
 	button.add_theme_color_override("font_color", Color.WHITE)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.09, 0.14, 0.62)
-	style.border_color = Color(0.8, 0.88, 1.0, 0.5)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(18)
-	button.add_theme_stylebox_override("normal", style)
-	button.add_theme_stylebox_override("pressed", style)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.06, 0.09, 0.14, 0.62)
+	normal.border_color = Color(0.8, 0.88, 1.0, 0.5)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(18)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color(0.22, 0.38, 0.58, 0.82)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", normal)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", normal)
 	_root.add_child(button)
 	return button
 
@@ -78,28 +88,37 @@ func _layout_controls() -> void:
 	if _root == null:
 		return
 	var screen := get_viewport().get_visible_rect().size
-	_joystick_center = Vector2(112.0, screen.y - 118.0)
-	var base := _root.get_node_or_null("JoystickBase") as Panel
-	if base != null:
-		base.position = _joystick_center - Vector2(78, 78)
-	_knob.position = _joystick_center - _knob.size / 2.0
-	_sprint_button.position = Vector2(screen.x - 232.0, screen.y - 154.0)
-	_jump_button.position = Vector2(screen.x - 116.0, screen.y - 224.0)
+	var scale_factor := clampf(minf(screen.x, screen.y) / 390.0, 0.82, 1.12)
+	_joystick_radius = 68.0 * scale_factor
+	var base_size := Vector2.ONE * JOYSTICK_SIZE * scale_factor
+	var knob_size := Vector2.ONE * 66.0 * scale_factor
+	_joystick_center = Vector2(maxf(18.0, 112.0 * scale_factor), screen.y - maxf(18.0, 118.0 * scale_factor))
+	_base.size = base_size
+	_base.position = _joystick_center - base_size / 2.0
+	_base.add_theme_stylebox_override("panel", _base.get_theme_stylebox("panel").duplicate())
+	_knob.size = knob_size
+	_knob.position = _joystick_center - knob_size / 2.0
+	var button_size := BUTTON_SIZE * scale_factor
+	_sprint_button.size = button_size
+	_jump_button.size = button_size
+	_sprint_button.position = Vector2(screen.x - button_size.x * 2.2, screen.y - button_size.y * 2.25)
+	_jump_button.position = Vector2(screen.x - button_size.x - 18.0, screen.y - button_size.y * 3.35)
+	_reset_joystick_visual()
 
 func _input(event: InputEvent) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < screen.x * 0.48 and event.position.y > screen.y * 0.38:
+			if _joystick_touch == -1 and event.position.x < screen.x * 0.48 and event.position.y > screen.y * 0.38:
 				_joystick_touch = event.index
 				_update_joystick(event.position)
-			elif event.position.x >= screen.x * 0.48 and not _is_action_button_area(event.position, screen):
+			elif _look_touch == -1 and event.position.x >= screen.x * 0.48 and not _is_action_button_area(event.position, screen):
 				_look_touch = event.index
 		else:
 			if event.index == _joystick_touch:
 				_joystick_touch = -1
 				_joystick_vector = Vector2.ZERO
-				_knob.position = _joystick_center - _knob.size / 2.0
+				_reset_joystick_visual()
 				movement_changed.emit(Vector2.ZERO)
 			if event.index == _look_touch:
 				_look_touch = -1
@@ -111,9 +130,25 @@ func _input(event: InputEvent) -> void:
 
 func _update_joystick(position: Vector2) -> void:
 	var offset := position - _joystick_center
-	_joystick_vector = offset.limit_length(_joystick_radius) / _joystick_radius
+	var distance := offset.length()
+	if distance < _joystick_radius * 0.12:
+		_joystick_vector = Vector2.ZERO
+	else:
+		_joystick_vector = offset.limit_length(_joystick_radius) / _joystick_radius
 	_knob.position = _joystick_center + _joystick_vector * _joystick_radius - _knob.size / 2.0
 	movement_changed.emit(_joystick_vector)
+
+func _reset_joystick_visual() -> void:
+	if is_instance_valid(_knob):
+		_knob.position = _joystick_center - _knob.size / 2.0
+
+func _reset_touch_state() -> void:
+	_joystick_touch = -1
+	_look_touch = -1
+	_joystick_vector = Vector2.ZERO
+	movement_changed.emit(Vector2.ZERO)
+	sprint_changed.emit(false)
+	_reset_joystick_visual()
 
 func _is_action_button_area(position: Vector2, screen: Vector2) -> bool:
 	return position.x > screen.x - 250.0 and position.y > screen.y - 250.0
