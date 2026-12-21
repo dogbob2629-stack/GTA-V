@@ -2,6 +2,7 @@ extends Node3D
 
 const CityWorld = preload("res://scripts/city_world.gd")
 const PlayerController = preload("res://scripts/player_controller.gd")
+const MobileControls = preload("res://scripts/mobile_controls.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -13,6 +14,17 @@ func _ready() -> void:
 	player.name = "Player"
 	player.position = Vector3(0, 1.2, 8)
 	add_child(player)
+
+	if OS.has_feature("ios") or OS.has_feature("android"):
+		var touch_controls := MobileControls.new()
+		touch_controls.name = "MobileControls"
+		touch_controls.movement_changed.connect(player.set_mobile_movement)
+		touch_controls.look_changed.connect(player.apply_mobile_look)
+		touch_controls.sprint_changed.connect(player.set_mobile_sprint)
+		touch_controls.jump_requested.connect(player.request_mobile_jump)
+		add_child(touch_controls)
+		player.mobile_control_enabled = true
+
 	_build_hud()
 
 func _build_environment() -> void:
@@ -43,7 +55,10 @@ func _build_hud() -> void:
 	layer.name = "HUD"
 	add_child(layer)
 	var label := Label.new()
-	label.text = "GTA-V  |  ПРОТОТИП\nWASD — движение   Shift — ускорение   Мышь — обзор   Esc — курсор"
+	if OS.has_feature("ios") or OS.has_feature("android"):
+		label.text = "GTA-V  |  МОБИЛЬНЫЙ ПРОТОТИП\nСлева — движение   Справа — обзор   БЕГ / ПРЫЖОК — кнопки"
+	else:
+		label.text = "GTA-V  |  ПРОТОТИП\nWASD — движение   Shift — ускорение   Мышь — обзор   Esc — курсор"
 	label.position = Vector2(18, 18)
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
