@@ -39,6 +39,10 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("movement_changed", mobile)
         self.assertIn("look_changed", mobile)
         self.assertIn("jump_requested", mobile)
+        self.assertIn("_reset_touch_state", mobile)
+        self.assertIn("NOTIFICATION_APPLICATION_FOCUS_OUT", mobile)
+        self.assertIn("_joystick_radius * 0.12", mobile)
+        self.assertIn("scale_factor", mobile)
 
 
 if __name__ == "__main__":
