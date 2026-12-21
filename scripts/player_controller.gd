@@ -3,19 +3,26 @@ extends CharacterBody3D
 @export var walk_speed: float = 5.5
 @export var sprint_speed: float = 8.5
 @export var mouse_sensitivity: float = 0.0022
+@export var touch_sensitivity: float = 0.003
 @export var jump_velocity: float = 4.5
 
 var camera_pivot: Node3D
 var camera: Camera3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var mobile_control_enabled := false
+var mobile_movement := Vector2.ZERO
+var mobile_sprint_active := false
+var mobile_jump_queued := false
 
 func _ready() -> void:
 	_add_body_visuals()
 	_setup_camera()
-	if not OS.has_feature("headless"):
+	if not OS.has_feature("headless") and not mobile_control_enabled:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
+	if mobile_control_enabled:
+		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -31,12 +38,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	elif Input.is_action_just_pressed("jump"):
+	elif Input.is_action_just_pressed("jump") or mobile_jump_queued:
 		velocity.y = jump_velocity
+	mobile_jump_queued = false
 
-	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input_vector := mobile_movement if mobile_control_enabled else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
-	var speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var sprinting := mobile_sprint_active if mobile_control_enabled else Input.is_action_pressed("sprint")
+	var speed := sprint_speed if sprinting else walk_speed
 	if direction:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
@@ -44,6 +53,27 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, walk_speed * 7.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, walk_speed * 7.0 * delta)
 	move_and_slide()
+
+func set_mobile_movement(value: Vector2) -> void:
+	mobile_control_enabled = true
+	mobile_movement = value
+
+func set_mobile_sprint(active: bool) -> void:
+	mobile_control_enabled = true
+	mobile_sprint_active = active
+
+func request_mobile_jump() -> void:
+	mobile_control_enabled = true
+	mobile_jump_queued = true
+
+func apply_mobile_look(delta: Vector2) -> void:
+	mobile_control_enabled = true
+	rotate_y(-delta.x * touch_sensitivity)
+	camera_pivot.rotation.x = clampf(
+		camera_pivot.rotation.x - delta.y * touch_sensitivity,
+		deg_to_rad(-75.0),
+		deg_to_rad(75.0)
+	)
 
 func _add_body_visuals() -> void:
 	var collision := CollisionShape3D.new()
