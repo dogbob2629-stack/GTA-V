@@ -17,7 +17,7 @@ var mobile_jump_queued := false
 func _ready() -> void:
 	_add_body_visuals()
 	_setup_camera()
-	if not OS.has_feature("headless") and not mobile_control_enabled:
+	if not OS.has_feature("headless") and not OS.has_feature("ios") and not OS.has_feature("android"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
