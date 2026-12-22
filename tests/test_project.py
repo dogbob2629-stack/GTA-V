@@ -111,6 +111,15 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("roof_trim", world)
         self.assertIn("_build_building_facade(building_center, width, height, depth, style)", world)
 
+    def test_buildings_have_storefront_entrances_and_signage(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("var facade_front", world)
+        self.assertIn("door_material.albedo_color", world)
+        self.assertIn("StorefrontLabel", world)
+        self.assertIn("[\"MARKET\", \"CAFE\", \"SHOP\"][style]", world)
+        self.assertIn("awning_material.albedo_color", world)
+        self.assertIn("ground_floor + 2.35", world)
+
     def test_mobile_controls_are_wired_for_ios(self):
         main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
         mobile = (ROOT / "scripts/mobile_controls.gd").read_text(encoding="utf-8")
