@@ -52,6 +52,14 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("light.shadow_enabled = false", world)
         self.assertIn("_build_street_lights()", world.split("func _ready()", 1)[1])
 
+    def test_city_has_traffic_signal_models(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("func _build_traffic_signals()", world)
+        self.assertIn("func _signal_lens_material(color: Color, active: bool)", world)
+        self.assertIn("SphereMesh.new()", world)
+        self.assertIn("TrafficSignalLens", world)
+        self.assertIn("_build_traffic_signals()", world.split("func _ready()", 1)[1])
+
     def test_city_buildings_have_deterministic_facade_variants(self):
         world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
         self.assertIn("var style := rng.randi_range(0, 2)", world)
