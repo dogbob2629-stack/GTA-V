@@ -83,7 +83,7 @@ func _build_hud() -> void:
 	quality_picker.add_item("УЛЬТРА")
 	quality_picker.add_item("ВЫСОКОЕ")
 	quality_picker.add_item("СОВМЕСТИМОСТЬ")
-	quality_picker.selected = GraphicsQuality.Quality.ULTRA
+	quality_picker.select(GraphicsQuality.Quality.ULTRA)
 	quality_picker.item_selected.connect(_on_graphics_quality_selected)
 	layer.add_child(quality_picker)
 
