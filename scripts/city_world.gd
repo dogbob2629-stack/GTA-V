@@ -298,9 +298,33 @@ func _build_building_facade(building_center: Vector3, width: float, height: floa
 	for floor_index in range(floors):
 		var window_y := building_center.y - height / 2.0 + 1.5 + float(floor_index) * ((height - 2.0) / float(floors))
 		for column_index in range(columns):
+			if floor_index == 0 and column_index == columns / 2:
+				continue
 			var window_x := building_center.x - width / 2.0 + (float(column_index) + 0.5) * width / float(columns)
 			var window_z := building_center.z - depth / 2.0 - 0.055
 			_add_box(Vector3(window_width, window_height, 0.07), Vector3(window_x, window_y, window_z), window_material, false)
+	var facade_front := building_center.z - depth / 2.0 - 0.11
+	var ground_floor := building_center.y - height / 2.0
+	var door_material := StandardMaterial3D.new()
+	door_material.albedo_color = Color(0.08, 0.16, 0.2)
+	door_material.metallic = 0.18
+	door_material.roughness = 0.24
+	_add_box(Vector3(1.15, 2.25, 0.09), Vector3(building_center.x, ground_floor + 1.13, facade_front), door_material, false)
+	var sign_material := StandardMaterial3D.new()
+	sign_material.albedo_color = Color(0.08, 0.22, 0.3) if style == 1 else Color(0.42, 0.16, 0.055)
+	_add_box(Vector3(minf(width - 1.0, 5.8), 0.62, 0.16), Vector3(building_center.x, ground_floor + 2.72, facade_front - 0.025), sign_material, false)
+	var shop_label := Label3D.new()
+	shop_label.name = "StorefrontLabel"
+	shop_label.text = ["MARKET", "CAFE", "SHOP"][style]
+	shop_label.font_size = 30
+	shop_label.pixel_size = 0.009
+	shop_label.modulate = Color(1.0, 0.91, 0.72)
+	shop_label.outline_size = 4
+	shop_label.position = Vector3(building_center.x, ground_floor + 2.72, facade_front - 0.12)
+	add_child(shop_label)
+	var awning_material := StandardMaterial3D.new()
+	awning_material.albedo_color = Color(0.72, 0.24, 0.12) if style == 2 else Color(0.12, 0.32, 0.48)
+	_add_box(Vector3(2.2, 0.12, 0.72), Vector3(building_center.x, ground_floor + 2.35, facade_front - 0.38), awning_material, false)
 	var roof_trim := 0.28 if style == 2 else 0.16
 	_add_box(Vector3(width + 0.35, roof_trim, depth + 0.35), Vector3(building_center.x, building_center.y + height / 2.0 + roof_trim / 2.0, building_center.z), trim_material, false)
 	if style == 1:
