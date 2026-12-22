@@ -139,6 +139,7 @@ func _build_traffic_signals() -> void:
 				lens.position = corner + Vector3(-0.18, 3.82 - float(lens_index) * 0.43, -0.17)
 				lens.material_override = [red_material, amber_material, green_material][lens_index]
 				add_child(lens)
+	_set_traffic_phase(_signal_phase)
 
 func _signal_lens_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -159,8 +160,6 @@ func _set_traffic_phase(phase: int) -> void:
 		if active:
 			material.emission = colors[index]
 			material.emission_energy_multiplier = 1.4
-
-	_set_traffic_phase(_signal_phase)
 
 func _build_buildings() -> void:
 	var rng := RandomNumberGenerator.new()
