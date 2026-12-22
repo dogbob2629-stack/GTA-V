@@ -14,6 +14,10 @@ var mobile_control_enabled := false
 var mobile_movement := Vector2.ZERO
 var mobile_sprint_active := false
 var mobile_jump_queued := false
+var vehicle: CharacterBody3D
+var is_driving := false
+var _body_mesh: MeshInstance3D
+var _body_collision: CollisionShape3D
 
 func _ready() -> void:
 	_add_body_visuals()
@@ -22,6 +26,9 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact") and not event.is_echo():
+		toggle_vehicle()
+		return
 	if mobile_control_enabled:
 		return
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
@@ -37,6 +44,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 
 func _physics_process(delta: float) -> void:
+	if is_driving:
+		if is_instance_valid(vehicle):
+			vehicle.call("drive", mobile_movement if mobile_control_enabled else Input.get_vector("move_left", "move_right", "move_forward", "move_back"), delta)
+			global_position = vehicle.global_position + Vector3(0, 0.8, 0)
+			rotation.y = vehicle.rotation.y
+		else:
+			is_driving = false
+			_set_character_visible(true)
+		return
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump") or mobile_jump_queued:
@@ -55,6 +72,26 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, walk_speed * 7.0 * delta)
 	move_and_slide()
 
+func set_vehicle(value: CharacterBody3D) -> void:
+	vehicle = value
+
+func toggle_vehicle() -> void:
+	if is_driving:
+		if is_instance_valid(vehicle):
+			global_position = vehicle.global_position + vehicle.global_transform.basis.x * 2.2 + Vector3(0, 0.2, 0)
+			velocity = Vector3.ZERO
+		is_driving = false
+		_set_character_visible(true)
+		return
+	if is_instance_valid(vehicle) and global_position.distance_to(vehicle.global_position) <= 4.5:
+		is_driving = true
+		velocity = Vector3.ZERO
+		_set_character_visible(false)
+
+func _set_character_visible(value: bool) -> void:
+	_body_mesh.visible = value
+	_body_collision.disabled = not value
+
 func set_mobile_movement(value: Vector2) -> void:
 	mobile_control_enabled = true
 	mobile_movement = value
@@ -67,6 +104,10 @@ func request_mobile_jump() -> void:
 	mobile_control_enabled = true
 	mobile_jump_queued = true
 
+func request_vehicle_toggle() -> void:
+	mobile_control_enabled = true
+	toggle_vehicle()
+
 func apply_mobile_look(delta: Vector2) -> void:
 	mobile_control_enabled = true
 	rotate_y(-delta.x * touch_sensitivity)
@@ -77,24 +118,24 @@ func apply_mobile_look(delta: Vector2) -> void:
 	)
 
 func _add_body_visuals() -> void:
-	var collision := CollisionShape3D.new()
+	_body_collision = CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38
 	capsule.height = 1.8
-	collision.shape = capsule
-	collision.position.y = 0.9
-	add_child(collision)
+	_body_collision.shape = capsule
+	_body_collision.position.y = 0.9
+	add_child(_body_collision)
 
-	var mesh_instance := MeshInstance3D.new()
+	_body_mesh = MeshInstance3D.new()
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.38
 	mesh.height = 1.8
-	mesh_instance.mesh = mesh
-	mesh_instance.position.y = 0.9
+	_body_mesh.mesh = mesh
+	_body_mesh.position.y = 0.9
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.12, 0.28, 0.52)
-	mesh_instance.material_override = material
-	add_child(mesh_instance)
+	_body_mesh.material_override = material
+	add_child(_body_mesh)
 
 func _setup_camera() -> void:
 	camera_pivot = Node3D.new()
