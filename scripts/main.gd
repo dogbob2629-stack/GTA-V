@@ -3,6 +3,7 @@ extends Node3D
 const CityWorld = preload("res://scripts/city_world.gd")
 const PlayerController = preload("res://scripts/player_controller.gd")
 const MobileControls = preload("res://scripts/mobile_controls.gd")
+const GraphicsQuality = preload("res://scripts/graphics_quality.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -26,6 +27,7 @@ func _ready() -> void:
 		player.mobile_control_enabled = true
 
 	_build_hud()
+	GraphicsQuality.apply_quality(self, GraphicsQuality.Quality.ULTRA)
 
 func _build_environment() -> void:
 	var environment_node := WorldEnvironment.new()
@@ -66,3 +68,24 @@ func _build_hud() -> void:
 	label.add_theme_constant_override("shadow_offset_x", 2)
 	label.add_theme_constant_override("shadow_offset_y", 2)
 	layer.add_child(label)
+
+	var quality_label := Label.new()
+	quality_label.text = "ГРАФИКА"
+	quality_label.position = Vector2(18, 66)
+	quality_label.add_theme_font_size_override("font_size", 14)
+	quality_label.add_theme_color_override("font_color", Color(1, 1, 1))
+	layer.add_child(quality_label)
+
+	var quality_picker := OptionButton.new()
+	quality_picker.name = "GraphicsQualityPicker"
+	quality_picker.position = Vector2(18, 88)
+	quality_picker.custom_minimum_size = Vector2(190, 48)
+	quality_picker.add_item("УЛЬТРА")
+	quality_picker.add_item("ВЫСОКОЕ")
+	quality_picker.add_item("СОВМЕСТИМОСТЬ")
+	quality_picker.selected = GraphicsQuality.Quality.ULTRA
+	quality_picker.item_selected.connect(_on_graphics_quality_selected)
+	layer.add_child(quality_picker)
+
+func _on_graphics_quality_selected(index: int) -> void:
+	GraphicsQuality.apply_quality(self, index)
