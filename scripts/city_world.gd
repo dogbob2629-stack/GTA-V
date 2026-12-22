@@ -80,10 +80,44 @@ func _build_buildings() -> void:
 			var height := rng.randf_range(BUILDING_MIN_HEIGHT, BUILDING_MAX_HEIGHT)
 			var width := rng.randf_range(8.0, 14.0)
 			var depth := rng.randf_range(8.0, 14.0)
-			var color := Color.from_hsv(rng.randf_range(0.05, 0.12), rng.randf_range(0.12, 0.35), rng.randf_range(0.42, 0.72))
+			var style := rng.randi_range(0, 2)
+			var color := _building_color(style, rng)
 			var material := StandardMaterial3D.new()
 			material.albedo_color = color
-			_add_box(Vector3(width, height, depth), Vector3(center_x, height / 2.0 + 0.1, center_z), material, true)
+			var building_center := Vector3(center_x, height / 2.0 + 0.1, center_z)
+			_add_box(Vector3(width, height, depth), building_center, material, true)
+			_build_building_facade(building_center, width, height, depth, style)
+
+func _building_color(style: int, rng: RandomNumberGenerator) -> Color:
+	match style:
+		0:
+			return Color.from_hsv(rng.randf_range(0.055, 0.12), rng.randf_range(0.18, 0.32), rng.randf_range(0.55, 0.78))
+		1:
+			return Color.from_hsv(rng.randf_range(0.52, 0.60), rng.randf_range(0.12, 0.24), rng.randf_range(0.42, 0.64))
+		_:
+			return Color.from_hsv(rng.randf_range(0.02, 0.045), rng.randf_range(0.16, 0.3), rng.randf_range(0.38, 0.58))
+
+func _build_building_facade(building_center: Vector3, width: float, height: float, depth: float, style: int) -> void:
+	var window_material := StandardMaterial3D.new()
+	window_material.albedo_color = Color(0.12, 0.22, 0.3)
+	window_material.metallic = 0.25
+	window_material.roughness = 0.22
+	var trim_material := StandardMaterial3D.new()
+	trim_material.albedo_color = Color(0.18, 0.2, 0.22) if style == 1 else Color(0.72, 0.68, 0.58)
+	var columns := maxi(2, int(width / 3.0))
+	var floors := maxi(1, int(height / 3.4))
+	var window_width := minf(1.25, (width - 2.0) / float(columns) * 0.48)
+	var window_height := minf(1.35, (height - 1.8) / float(floors) * 0.52)
+	for floor_index in range(floors):
+		var window_y := building_center.y - height / 2.0 + 1.5 + float(floor_index) * ((height - 2.0) / float(floors))
+		for column_index in range(columns):
+			var window_x := building_center.x - width / 2.0 + (float(column_index) + 0.5) * width / float(columns)
+			var window_z := building_center.z - depth / 2.0 - 0.055
+			_add_box(Vector3(window_width, window_height, 0.07), Vector3(window_x, window_y, window_z), window_material, false)
+	var roof_trim := 0.28 if style == 2 else 0.16
+	_add_box(Vector3(width + 0.35, roof_trim, depth + 0.35), Vector3(building_center.x, building_center.y + height / 2.0 + roof_trim / 2.0, building_center.z), trim_material, false)
+	if style == 1:
+		_add_box(Vector3(0.35, height * 0.82, depth + 0.12), Vector3(building_center.x - width / 2.0 + 0.45, building_center.y, building_center.z), trim_material, false)
 
 func _add_box(size: Vector3, location: Vector3, material: Material, with_collision: bool) -> void:
 	var mesh_instance := MeshInstance3D.new()
