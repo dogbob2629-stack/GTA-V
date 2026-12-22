@@ -12,6 +12,7 @@ class ProjectFoundationTests(unittest.TestCase):
             "scripts/main.gd",
             "scripts/player_controller.gd",
             "scripts/mobile_controls.gd",
+            "scripts/graphics_quality.gd",
             "scripts/city_world.gd",
         ]
         for relative in required:
@@ -44,6 +45,16 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("NOTIFICATION_APPLICATION_FOCUS_OUT", mobile)
         self.assertIn("_joystick_radius * 0.12", mobile)
         self.assertIn("scale_factor", mobile)
+
+
+    def test_graphics_quality_is_user_selectable_and_ultra_is_default(self):
+        main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+        quality = (ROOT / "scripts/graphics_quality.gd").read_text(encoding="utf-8")
+        self.assertIn("GraphicsQuality.Quality.ULTRA", main)
+        self.assertIn("GraphicsQualityPicker", main)
+        self.assertIn("СОВМЕСТИМОСТЬ", main)
+        self.assertIn("static func apply_quality", quality)
+        self.assertIn("sun.shadow_enabled = quality != Quality.COMPATIBILITY", quality)
 
 
 if __name__ == "__main__":
