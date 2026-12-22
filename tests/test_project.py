@@ -46,7 +46,6 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("_joystick_radius * 0.12", mobile)
         self.assertIn("scale_factor", mobile)
 
-
     def test_graphics_quality_is_user_selectable_and_ultra_is_default(self):
         main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
         quality = (ROOT / "scripts/graphics_quality.gd").read_text(encoding="utf-8")
@@ -55,6 +54,14 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("СОВМЕСТИМОСТЬ", main)
         self.assertIn("static func apply_quality", quality)
         self.assertIn("sun.shadow_enabled = quality != Quality.COMPATIBILITY", quality)
+
+    def test_player_uses_third_person_spring_arm_camera(self):
+        player = (ROOT / "scripts/player_controller.gd").read_text(encoding="utf-8")
+        self.assertIn("var camera_rig: SpringArm3D", player)
+        self.assertIn('camera_rig.name = "ThirdPersonCameraRig"', player)
+        self.assertIn("camera_rig.spring_length = 5.2", player)
+        self.assertIn("camera_rig.collision_mask = 1", player)
+        self.assertIn("camera_rig.add_child(camera)", player)
 
 
 if __name__ == "__main__":
