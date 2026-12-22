@@ -30,6 +30,7 @@ func _ready() -> void:
 	_build_lane_markings()
 	_build_street_lights()
 	_build_street_furniture()
+	_build_bus_stops()
 	_build_traffic_signals()
 	_build_traffic_signs()
 	_build_buildings()
@@ -153,6 +154,34 @@ func _build_street_furniture() -> void:
 				var bin_z := segment_center - 4.0
 				_add_box(Vector3(0.38, 0.62, 0.38), Vector3(sidewalk_x, 0.45, bin_z), bin_material, false)
 				_add_box(Vector3(0.42, 0.08, 0.42), Vector3(sidewalk_x, 0.8, bin_z), metal_material, false)
+
+func _build_bus_stops() -> void:
+	var pole_material := StandardMaterial3D.new()
+	pole_material.albedo_color = Color(0.13, 0.15, 0.17)
+	var sign_material := StandardMaterial3D.new()
+	sign_material.albedo_color = Color(0.035, 0.28, 0.58)
+	var timetable_material := StandardMaterial3D.new()
+	timetable_material.albedo_color = Color(0.9, 0.91, 0.86)
+	var span := float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
+	for road_index in range(BLOCKS_PER_SIDE + 1):
+		var road_offset := -span / 2.0 + float(road_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+		for side in [-1.0, 1.0]:
+			var stop_x := road_offset + side * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
+			for segment in range(BLOCKS_PER_SIDE):
+				var segment_center := -span / 2.0 + float(segment) * (BLOCK_SIZE + ROAD_WIDTH) + (BLOCK_SIZE + ROAD_WIDTH) / 2.0
+				var stop_z := segment_center - 7.0
+				_add_box(Vector3(0.09, 2.35, 0.09), Vector3(stop_x, 1.18, stop_z), pole_material, false)
+				_add_box(Vector3(0.62, 0.82, 0.12), Vector3(stop_x, 2.0, stop_z), sign_material, false)
+				_add_box(Vector3(0.42, 0.42, 0.035), Vector3(stop_x, 1.22, stop_z - 0.07), timetable_material, false)
+				var bus_label := Label3D.new()
+				bus_label.name = "BusStopLabel"
+				bus_label.text = "BUS"
+				bus_label.font_size = 30
+				bus_label.pixel_size = 0.009
+				bus_label.modulate = Color(1.0, 1.0, 1.0)
+				bus_label.outline_size = 4
+				bus_label.position = Vector3(stop_x, 2.0, stop_z - 0.075)
+				add_child(bus_label)
 
 func _build_traffic_signals() -> void:
 	var pole_material := StandardMaterial3D.new()
