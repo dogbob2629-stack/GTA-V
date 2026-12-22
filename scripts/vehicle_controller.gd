@@ -1,13 +1,18 @@
 extends CharacterBody3D
-## Простая аркадная физика автомобиля для первого игрового прототипа.
+## Аркадная физика автомобиля с реакцией на столкновения.
 
 @export var max_forward_speed: float = 22.0
 @export var max_reverse_speed: float = 8.0
 @export var acceleration: float = 16.0
 @export var braking: float = 24.0
 @export var steering_rate: float = 1.65
+@export_range(0.0, 1.0) var impact_speed_loss: float = 0.68
 
 var _speed := 0.0
+var _damage := 0.0
+var _body_mesh: MeshInstance3D
+var _paint_material: StandardMaterial3D
+var _base_paint_color := Color(0.12, 0.32, 0.68)
 
 func _ready() -> void:
 	_build_vehicle()
@@ -30,7 +35,28 @@ func drive(input_vector: Vector2, delta: float) -> void:
 	velocity.y -= ProjectSettings.get_setting("physics/3d/default_gravity") * delta
 	if is_on_floor() and velocity.y < 0.0:
 		velocity.y = -0.5
+
+	var incoming_velocity := velocity
 	move_and_slide()
+	_process_impact(incoming_velocity)
+
+func _process_impact(incoming_velocity: Vector3) -> void:
+	for index in range(get_slide_collision_count()):
+		var collision := get_slide_collision(index)
+		var normal := collision.get_normal()
+		var impact_speed := -incoming_velocity.dot(normal)
+		if impact_speed < 2.5:
+			continue
+		_speed *= 1.0 - impact_speed_loss
+		_damage = clampf(_damage + impact_speed / 45.0, 0.0, 1.0)
+		_update_damage_visuals()
+		break
+
+func _update_damage_visuals() -> void:
+	if not is_instance_valid(_paint_material):
+		return
+	_paint_material.albedo_color = _base_paint_color.lerp(Color(0.24, 0.20, 0.17), _damage * 0.65)
+	_paint_material.roughness = lerpf(0.3, 0.82, _damage)
 
 func _build_vehicle() -> void:
 	var collision := CollisionShape3D.new()
@@ -40,17 +66,17 @@ func _build_vehicle() -> void:
 	collision.position.y = 0.82
 	add_child(collision)
 
-	var body := MeshInstance3D.new()
+	_body_mesh = MeshInstance3D.new()
 	var body_mesh := BoxMesh.new()
 	body_mesh.size = Vector3(2.0, 0.72, 4.0)
-	body.mesh = body_mesh
-	body.position.y = 0.82
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color(0.12, 0.32, 0.68)
-	paint.metallic = 0.42
-	paint.roughness = 0.3
-	body.material_override = paint
-	add_child(body)
+	_body_mesh.mesh = body_mesh
+	_body_mesh.position.y = 0.82
+	_paint_material = StandardMaterial3D.new()
+	_paint_material.albedo_color = _base_paint_color
+	_paint_material.metallic = 0.42
+	_paint_material.roughness = 0.3
+	_body_mesh.material_override = _paint_material
+	add_child(_body_mesh)
 
 	var cabin := MeshInstance3D.new()
 	var cabin_mesh := BoxMesh.new()
