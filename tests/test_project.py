@@ -79,6 +79,14 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("func drive(input_vector: Vector2, delta: float)", vehicle)
         self.assertIn("move_and_slide()", vehicle)
 
+    def test_vehicle_reacts_to_impact_and_shows_damage(self):
+        vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text(encoding="utf-8")
+        self.assertIn("func _process_impact(incoming_velocity: Vector3)", vehicle)
+        self.assertIn("get_slide_collision_count()", vehicle)
+        self.assertIn("impact_speed_loss", vehicle)
+        self.assertIn("func _update_damage_visuals()", vehicle)
+        self.assertIn("_paint_material.roughness", vehicle)
+
 
 if __name__ == "__main__":
     unittest.main()
