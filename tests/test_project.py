@@ -44,6 +44,14 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("_build_sidewalks()", world.split("func _ready()", 1)[1])
         self.assertIn("_build_road_markings()", world.split("func _ready()", 1)[1])
 
+    def test_city_has_lane_dividers_and_edge_markings(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("func _build_lane_markings()", world)
+        self.assertIn("divider_material.albedo_color", world)
+        self.assertIn("edge_material.albedo_color", world)
+        self.assertIn("segment_center", world)
+        self.assertIn("_build_lane_markings()", world.split("func _ready()", 1)[1])
+
     def test_city_has_street_lights(self):
         world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
         self.assertIn("func _build_street_lights()", world)
