@@ -7,6 +7,7 @@ extends CharacterBody3D
 @export var jump_velocity: float = 4.5
 
 var camera_pivot: Node3D
+var camera_rig: SpringArm3D
 var camera: Camera3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var mobile_control_enabled := false
@@ -100,8 +101,16 @@ func _setup_camera() -> void:
 	camera_pivot.name = "CameraPivot"
 	camera_pivot.position.y = 1.55
 	add_child(camera_pivot)
+
+	camera_rig = SpringArm3D.new()
+	camera_rig.name = "ThirdPersonCameraRig"
+	camera_rig.spring_length = 5.2
+	camera_rig.margin = 0.25
+	camera_rig.collision_mask = 1
+	camera_pivot.add_child(camera_rig)
+
 	camera = Camera3D.new()
 	camera.name = "PlayerCamera"
 	camera.current = true
-	camera.fov = 78.0
-	camera_pivot.add_child(camera)
+	camera.fov = 72.0
+	camera_rig.add_child(camera)
