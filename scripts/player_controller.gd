@@ -26,7 +26,7 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and not event.is_echo():
+	if event.is_action_pressed("interact") and not (event is InputEventKey and event.is_echo()):
 		toggle_vehicle()
 		return
 	if mobile_control_enabled:
