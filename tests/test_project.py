@@ -69,6 +69,14 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("var bin_z := segment_center - 4.0", world)
         self.assertIn("_build_street_furniture()", world.split("func _ready()", 1)[1])
 
+    def test_city_has_bus_stop_signs_and_timetables(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("func _build_bus_stops()", world)
+        self.assertIn("BusStopLabel", world)
+        self.assertIn('bus_label.text = "BUS"', world)
+        self.assertIn("timetable_material.albedo_color", world)
+        self.assertIn("_build_bus_stops()", world.split("func _ready()", 1)[1])
+
     def test_city_has_traffic_signal_models(self):
         world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
         self.assertIn("func _build_traffic_signals()", world)
