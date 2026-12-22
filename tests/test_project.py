@@ -35,6 +35,15 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("func _build_buildings", world)
         self.assertIn("rng.seed = 2629", world)
 
+    def test_city_has_sidewalks_and_intersection_crosswalks(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("func _build_sidewalks()", world)
+        self.assertIn("func _build_road_markings()", world)
+        self.assertIn("SIDEWALK_WIDTH", world)
+        self.assertIn("crosswalk_offset", world)
+        self.assertIn("_build_sidewalks()", world.split("func _ready()", 1)[1])
+        self.assertIn("_build_road_markings()", world.split("func _ready()", 1)[1])
+
     def test_mobile_controls_are_wired_for_ios(self):
         main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
         mobile = (ROOT / "scripts/mobile_controls.gd").read_text(encoding="utf-8")
