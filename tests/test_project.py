@@ -14,6 +14,7 @@ class ProjectFoundationTests(unittest.TestCase):
             "scripts/mobile_controls.gd",
             "scripts/graphics_quality.gd",
             "scripts/city_world.gd",
+            "scripts/vehicle_controller.gd",
         ]
         for relative in required:
             with self.subTest(path=relative):
@@ -41,6 +42,8 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("movement_changed", mobile)
         self.assertIn("look_changed", mobile)
         self.assertIn("jump_requested", mobile)
+        self.assertIn("interaction_requested", mobile)
+        self.assertIn("request_vehicle_toggle", main)
         self.assertIn("_reset_touch_state", mobile)
         self.assertIn("NOTIFICATION_APPLICATION_FOCUS_OUT", mobile)
         self.assertIn("_joystick_radius * 0.12", mobile)
@@ -62,6 +65,19 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("camera_rig.spring_length = 5.2", player)
         self.assertIn("camera_rig.collision_mask = 1", player)
         self.assertIn("camera_rig.add_child(camera)", player)
+
+    def test_vehicle_can_be_entered_and_driven(self):
+        main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+        player = (ROOT / "scripts/player_controller.gd").read_text(encoding="utf-8")
+        vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text(encoding="utf-8")
+        project = (ROOT / "project.godot").read_text(encoding="utf-8")
+        self.assertIn("VehicleController.new()", main)
+        self.assertIn("player.set_vehicle(vehicle)", main)
+        self.assertIn('event.is_action_pressed("interact")', player)
+        self.assertIn("func toggle_vehicle()", player)
+        self.assertIn('physical_keycode":70', project)
+        self.assertIn("func drive(input_vector: Vector2, delta: float)", vehicle)
+        self.assertIn("move_and_slide()", vehicle)
 
 
 if __name__ == "__main__":
