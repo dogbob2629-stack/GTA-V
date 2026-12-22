@@ -27,6 +27,7 @@ func _ready() -> void:
 	_build_roads()
 	_build_sidewalks()
 	_build_road_markings()
+	_build_lane_markings()
 	_build_street_lights()
 	_build_traffic_signals()
 	_build_traffic_signs()
@@ -85,6 +86,22 @@ func _build_road_markings() -> void:
 				var crosswalk_offset := ROAD_WIDTH / 2.0 + 1.0
 				_add_box(Vector3(4.8, 0.025, 0.42), Vector3(road_x, 0.105, road_z + direction * crosswalk_offset), marking_material, false)
 				_add_box(Vector3(0.42, 0.025, 4.8), Vector3(road_x + direction * crosswalk_offset, 0.105, road_z), marking_material, false)
+
+func _build_lane_markings() -> void:
+	var divider_material := StandardMaterial3D.new()
+	divider_material.albedo_color = Color(0.94, 0.72, 0.22)
+	var edge_material := StandardMaterial3D.new()
+	edge_material.albedo_color = Color(0.88, 0.89, 0.82)
+	var span := float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
+	for road_index in range(BLOCKS_PER_SIDE + 1):
+		var road_offset := -span / 2.0 + float(road_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+		for block_index in range(BLOCKS_PER_SIDE):
+			var segment_center := -span / 2.0 + float(block_index) * (BLOCK_SIZE + ROAD_WIDTH) + (BLOCK_SIZE + ROAD_WIDTH) / 2.0
+			_add_box(Vector3(0.14, 0.025, 2.2), Vector3(road_offset, 0.105, segment_center), divider_material, false)
+			_add_box(Vector3(2.2, 0.025, 0.14), Vector3(segment_center, 0.106, road_offset), divider_material, false)
+			for side in [-1.0, 1.0]:
+				_add_box(Vector3(0.1, 0.025, 2.2), Vector3(road_offset + side * 3.65, 0.105, segment_center), edge_material, false)
+				_add_box(Vector3(2.2, 0.025, 0.1), Vector3(segment_center, 0.106, road_offset + side * 3.65), edge_material, false)
 
 func _build_street_lights() -> void:
 	var pole_material := StandardMaterial3D.new()
