@@ -29,6 +29,7 @@ func _ready() -> void:
 	_build_road_markings()
 	_build_street_lights()
 	_build_traffic_signals()
+	_build_traffic_signs()
 	_build_buildings()
 
 func _build_ground() -> void:
@@ -160,6 +161,30 @@ func _set_traffic_phase(phase: int) -> void:
 		if active:
 			material.emission = colors[index]
 			material.emission_energy_multiplier = 1.4
+
+func _build_traffic_signs() -> void:
+	var pole_material := StandardMaterial3D.new()
+	pole_material.albedo_color = Color(0.12, 0.13, 0.14)
+	var sign_material := StandardMaterial3D.new()
+	sign_material.albedo_color = Color(0.78, 0.045, 0.035)
+	var span := float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
+	for x_index in range(BLOCKS_PER_SIDE + 1):
+		var road_x := -span / 2.0 + float(x_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+		for z_index in range(BLOCKS_PER_SIDE + 1):
+			var road_z := -span / 2.0 + float(z_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+			var sign_x := road_x + ROAD_WIDTH / 2.0 + 1.0
+			var sign_z := road_z + ROAD_WIDTH / 2.0 + 1.0
+			_add_box(Vector3(0.1, 2.7, 0.1), Vector3(sign_x, 1.35, sign_z), pole_material, false)
+			_add_box(Vector3(0.92, 0.92, 0.12), Vector3(sign_x, 2.55, sign_z), sign_material, false)
+			var sign_label := Label3D.new()
+			sign_label.name = "StopSignLabel"
+			sign_label.text = "STOP"
+			sign_label.font_size = 32
+			sign_label.pixel_size = 0.008
+			sign_label.modulate = Color(1.0, 1.0, 1.0)
+			sign_label.outline_size = 5
+			sign_label.position = Vector3(sign_x, 2.55, sign_z - 0.07)
+			add_child(sign_label)
 
 func _build_buildings() -> void:
 	var rng := RandomNumberGenerator.new()
