@@ -13,6 +13,7 @@ func _ready() -> void:
 	_build_roads()
 	_build_sidewalks()
 	_build_road_markings()
+	_build_street_lights()
 	_build_buildings()
 
 func _build_ground() -> void:
@@ -68,6 +69,33 @@ func _build_road_markings() -> void:
 				var crosswalk_offset := ROAD_WIDTH / 2.0 + 1.0
 				_add_box(Vector3(4.8, 0.025, 0.42), Vector3(road_x, 0.105, road_z + direction * crosswalk_offset), marking_material, false)
 				_add_box(Vector3(0.42, 0.025, 4.8), Vector3(road_x + direction * crosswalk_offset, 0.105, road_z), marking_material, false)
+
+func _build_street_lights() -> void:
+	var pole_material := StandardMaterial3D.new()
+	pole_material.albedo_color = Color(0.12, 0.14, 0.16)
+	var lamp_material := StandardMaterial3D.new()
+	lamp_material.albedo_color = Color(1.0, 0.83, 0.58)
+	lamp_material.emission_enabled = true
+	lamp_material.emission = Color(1.0, 0.72, 0.38)
+	lamp_material.emission_energy_multiplier = 1.8
+	var span := float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
+	for index in range(BLOCKS_PER_SIDE + 1):
+		var road_offset := -span / 2.0 + float(index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+		for side in [-1.0, 1.0]:
+			var x := road_offset + side * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH * 0.65)
+			for segment in range(BLOCKS_PER_SIDE):
+				var z := -span / 2.0 + float(segment) * (BLOCK_SIZE + ROAD_WIDTH) + (BLOCK_SIZE + ROAD_WIDTH) / 2.0
+				_add_box(Vector3(0.16, 5.2, 0.16), Vector3(x, 2.6, z), pole_material, false)
+				_add_box(Vector3(0.9, 0.12, 0.18), Vector3(x + side * 0.35, 5.15, z), pole_material, false)
+				_add_box(Vector3(0.42, 0.16, 0.42), Vector3(x + side * 0.72, 5.08, z), lamp_material, false)
+				var light := OmniLight3D.new()
+				light.name = "StreetLamp"
+				light.position = Vector3(x + side * 0.72, 4.9, z)
+				light.light_color = Color(1.0, 0.78, 0.52)
+				light.light_energy = 0.7
+				light.omni_range = 9.0
+				light.shadow_enabled = false
+				add_child(light)
 
 func _build_buildings() -> void:
 	var rng := RandomNumberGenerator.new()
