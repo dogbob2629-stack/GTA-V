@@ -14,6 +14,7 @@ func _ready() -> void:
 	_build_sidewalks()
 	_build_road_markings()
 	_build_street_lights()
+	_build_traffic_signals()
 	_build_buildings()
 
 func _build_ground() -> void:
@@ -96,6 +97,42 @@ func _build_street_lights() -> void:
 				light.omni_range = 9.0
 				light.shadow_enabled = false
 				add_child(light)
+
+func _build_traffic_signals() -> void:
+	var pole_material := StandardMaterial3D.new()
+	pole_material.albedo_color = Color(0.1, 0.12, 0.14)
+	var housing_material := StandardMaterial3D.new()
+	housing_material.albedo_color = Color(0.035, 0.04, 0.045)
+	var red_material := _signal_lens_material(Color(0.95, 0.12, 0.08), true)
+	var amber_material := _signal_lens_material(Color(0.95, 0.58, 0.08), false)
+	var green_material := _signal_lens_material(Color(0.12, 0.82, 0.28), false)
+	var span := float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
+	for x_index in range(BLOCKS_PER_SIDE + 1):
+		var road_x := -span / 2.0 + float(x_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+		for z_index in range(BLOCKS_PER_SIDE + 1):
+			var road_z := -span / 2.0 + float(z_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+			var corner := Vector3(road_x + ROAD_WIDTH / 2.0 + 0.45, 0.0, road_z + ROAD_WIDTH / 2.0 + 0.45)
+			_add_box(Vector3(0.14, 3.8, 0.14), corner + Vector3(0, 1.9, 0), pole_material, false)
+			_add_box(Vector3(0.52, 1.45, 0.3), corner + Vector3(-0.18, 3.35, 0), housing_material, false)
+			var lens_mesh := SphereMesh.new()
+			lens_mesh.radius = 0.13
+			lens_mesh.height = 0.26
+			for lens_index in range(3):
+				var lens := MeshInstance3D.new()
+				lens.name = "TrafficSignalLens"
+				lens.mesh = lens_mesh
+				lens.position = corner + Vector3(-0.18, 3.82 - float(lens_index) * 0.43, -0.17)
+				lens.material_override = [red_material, amber_material, green_material][lens_index]
+				add_child(lens)
+
+func _signal_lens_material(color: Color, active: bool) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color if active else color.darkened(0.72)
+	if active:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 1.4
+	return material
 
 func _build_buildings() -> void:
 	var rng := RandomNumberGenerator.new()
