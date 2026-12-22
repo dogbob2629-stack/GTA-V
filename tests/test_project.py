@@ -87,6 +87,14 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("func _update_damage_visuals()", vehicle)
         self.assertIn("_paint_material.roughness", vehicle)
 
+    def test_vehicle_has_headlights_and_brake_lights(self):
+        vehicle = (ROOT / "scripts/vehicle_controller.gd").read_text(encoding="utf-8")
+        self.assertIn("func _build_lights()", vehicle)
+        self.assertIn("SpotLight3D.new()", vehicle)
+        self.assertIn("OmniLight3D.new()", vehicle)
+        self.assertIn("func _update_brake_lights()", vehicle)
+        self.assertIn("emission_energy_multiplier = 3.2 if _was_braking else 0.7", vehicle)
+
 
 if __name__ == "__main__":
     unittest.main()
