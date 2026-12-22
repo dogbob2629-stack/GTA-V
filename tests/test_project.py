@@ -60,6 +60,15 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("TrafficSignalLens", world)
         self.assertIn("_build_traffic_signals()", world.split("func _ready()", 1)[1])
 
+    def test_traffic_signals_cycle_through_phases(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("const TRAFFIC_PHASE_DURATION := 7.0", world)
+        self.assertIn("func _process(delta: float)", world)
+        self.assertIn("_signal_phase = (_signal_phase + 1) % 3", world)
+        self.assertIn("func _set_traffic_phase(phase: int)", world)
+        self.assertIn("material.emission_enabled = active", world)
+        self.assertIn("_set_traffic_phase(_signal_phase)", world)
+
     def test_city_buildings_have_deterministic_facade_variants(self):
         world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
         self.assertIn("var style := rng.randi_range(0, 2)", world)
