@@ -7,6 +7,20 @@ const BUILDING_MIN_HEIGHT := 7.0
 const BUILDING_MAX_HEIGHT := 23.0
 const SIDEWALK_WIDTH := 1.2
 const SIDEWALK_HEIGHT := 0.16
+const TRAFFIC_PHASE_DURATION := 7.0
+
+var _signal_materials: Array[StandardMaterial3D] = []
+var _signal_phase_elapsed := 0.0
+var _signal_phase := 0
+
+func _process(delta: float) -> void:
+	if _signal_materials.is_empty():
+		return
+	_signal_phase_elapsed += delta
+	if _signal_phase_elapsed >= TRAFFIC_PHASE_DURATION:
+		_signal_phase_elapsed = 0.0
+		_signal_phase = (_signal_phase + 1) % 3
+		_set_traffic_phase(_signal_phase)
 
 func _ready() -> void:
 	_build_ground()
@@ -103,9 +117,10 @@ func _build_traffic_signals() -> void:
 	pole_material.albedo_color = Color(0.1, 0.12, 0.14)
 	var housing_material := StandardMaterial3D.new()
 	housing_material.albedo_color = Color(0.035, 0.04, 0.045)
-	var red_material := _signal_lens_material(Color(0.95, 0.12, 0.08), true)
-	var amber_material := _signal_lens_material(Color(0.95, 0.58, 0.08), false)
-	var green_material := _signal_lens_material(Color(0.12, 0.82, 0.28), false)
+	var red_material := _signal_lens_material(Color(0.95, 0.12, 0.08))
+	var amber_material := _signal_lens_material(Color(0.95, 0.58, 0.08))
+	var green_material := _signal_lens_material(Color(0.12, 0.82, 0.28))
+	_signal_materials = [red_material, amber_material, green_material]
 	var span := float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
 	for x_index in range(BLOCKS_PER_SIDE + 1):
 		var road_x := -span / 2.0 + float(x_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
@@ -125,14 +140,27 @@ func _build_traffic_signals() -> void:
 				lens.material_override = [red_material, amber_material, green_material][lens_index]
 				add_child(lens)
 
-func _signal_lens_material(color: Color, active: bool) -> StandardMaterial3D:
+func _signal_lens_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = color if active else color.darkened(0.72)
-	if active:
-		material.emission_enabled = true
-		material.emission = color
-		material.emission_energy_multiplier = 1.4
+	material.albedo_color = color.darkened(0.72)
 	return material
+
+func _set_traffic_phase(phase: int) -> void:
+	var colors := [
+		Color(0.95, 0.12, 0.08),
+		Color(0.12, 0.82, 0.28),
+		Color(0.95, 0.58, 0.08),
+	]
+	for index in range(_signal_materials.size()):
+		var material := _signal_materials[index]
+		var active := index == phase
+		material.albedo_color = colors[index] if active else colors[index].darkened(0.72)
+		material.emission_enabled = active
+		if active:
+			material.emission = colors[index]
+			material.emission_energy_multiplier = 1.4
+
+	_set_traffic_phase(_signal_phase)
 
 func _build_buildings() -> void:
 	var rng := RandomNumberGenerator.new()
