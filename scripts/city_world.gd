@@ -29,6 +29,7 @@ func _ready() -> void:
 	_build_road_markings()
 	_build_lane_markings()
 	_build_street_lights()
+	_build_street_furniture()
 	_build_traffic_signals()
 	_build_traffic_signs()
 	_build_buildings()
@@ -129,6 +130,29 @@ func _build_street_lights() -> void:
 				light.omni_range = 9.0
 				light.shadow_enabled = false
 				add_child(light)
+
+func _build_street_furniture() -> void:
+	var bench_material := StandardMaterial3D.new()
+	bench_material.albedo_color = Color(0.34, 0.2, 0.11)
+	var metal_material := StandardMaterial3D.new()
+	metal_material.albedo_color = Color(0.12, 0.14, 0.16)
+	var bin_material := StandardMaterial3D.new()
+	bin_material.albedo_color = Color(0.16, 0.24, 0.22)
+	var span := float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
+	for road_index in range(BLOCKS_PER_SIDE + 1):
+		var road_offset := -span / 2.0 + float(road_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
+		for side in [-1.0, 1.0]:
+			var sidewalk_x := road_offset + side * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
+			for segment in range(BLOCKS_PER_SIDE):
+				var segment_center := -span / 2.0 + float(segment) * (BLOCK_SIZE + ROAD_WIDTH) + (BLOCK_SIZE + ROAD_WIDTH) / 2.0
+				var bench_z := segment_center + 4.0
+				_add_box(Vector3(0.42, 0.12, 1.55), Vector3(sidewalk_x, 0.52, bench_z), bench_material, false)
+				_add_box(Vector3(0.1, 0.48, 0.1), Vector3(sidewalk_x, 0.28, bench_z - 0.58), metal_material, false)
+				_add_box(Vector3(0.1, 0.48, 0.1), Vector3(sidewalk_x, 0.28, bench_z + 0.58), metal_material, false)
+				_add_box(Vector3(0.12, 0.52, 1.55), Vector3(sidewalk_x + side * 0.16, 0.82, bench_z), bench_material, false)
+				var bin_z := segment_center - 4.0
+				_add_box(Vector3(0.38, 0.62, 0.38), Vector3(sidewalk_x, 0.45, bin_z), bin_material, false)
+				_add_box(Vector3(0.42, 0.08, 0.42), Vector3(sidewalk_x, 0.8, bin_z), metal_material, false)
 
 func _build_traffic_signals() -> void:
 	var pole_material := StandardMaterial3D.new()
