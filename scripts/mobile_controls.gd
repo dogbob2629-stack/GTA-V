@@ -6,6 +6,7 @@ signal movement_changed(value: Vector2)
 signal look_changed(delta: Vector2)
 signal sprint_changed(active: bool)
 signal jump_requested
+signal interaction_requested
 
 const JOYSTICK_SIZE := 156.0
 const BUTTON_SIZE := Vector2(104.0, 64.0)
@@ -22,6 +23,7 @@ var _knob: Panel
 var _knob_style: StyleBoxFlat
 var _sprint_button: Button
 var _jump_button: Button
+var _vehicle_button: Button
 
 func _ready() -> void:
 	_root = Control.new()
@@ -62,9 +64,11 @@ func _build_joystick() -> void:
 func _build_action_buttons() -> void:
 	_sprint_button = _make_action_button("БЕГ")
 	_jump_button = _make_action_button("ПРЫЖОК")
+	_vehicle_button = _make_action_button("СЕСТЬ / ВЫЙТИ")
 	_sprint_button.button_down.connect(func(): sprint_changed.emit(true))
 	_sprint_button.button_up.connect(func(): sprint_changed.emit(false))
 	_jump_button.pressed.connect(func(): jump_requested.emit())
+	_vehicle_button.pressed.connect(func(): interaction_requested.emit())
 
 func _make_action_button(caption: String) -> Button:
 	var button := Button.new()
@@ -104,10 +108,13 @@ func _layout_controls() -> void:
 	var button_size := BUTTON_SIZE * scale_factor
 	_sprint_button.custom_minimum_size = button_size
 	_jump_button.custom_minimum_size = button_size
+	_vehicle_button.custom_minimum_size = button_size
 	_sprint_button.size = button_size
 	_jump_button.size = button_size
+	_vehicle_button.size = button_size
 	_sprint_button.position = Vector2(screen.x - button_size.x * 2.2, screen.y - button_size.y * 2.25)
 	_jump_button.position = Vector2(screen.x - button_size.x - 18.0, screen.y - button_size.y * 3.35)
+	_vehicle_button.position = Vector2(screen.x - button_size.x * 3.25, screen.y - button_size.y * 2.25)
 	_reset_joystick_visual()
 
 func _input(event: InputEvent) -> void:
@@ -156,4 +163,4 @@ func _reset_touch_state() -> void:
 	_reset_joystick_visual()
 
 func _is_action_button_area(position: Vector2, screen: Vector2) -> bool:
-	return position.x > screen.x - 250.0 and position.y > screen.y - 250.0
+	return position.x > screen.x - 380.0 and position.y > screen.y - 250.0
