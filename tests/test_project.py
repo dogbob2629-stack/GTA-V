@@ -55,7 +55,7 @@ class ProjectFoundationTests(unittest.TestCase):
     def test_city_has_traffic_signal_models(self):
         world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
         self.assertIn("func _build_traffic_signals()", world)
-        self.assertIn("func _signal_lens_material(color: Color, active: bool)", world)
+        self.assertIn("func _signal_lens_material(color: Color)", world)
         self.assertIn("SphereMesh.new()", world)
         self.assertIn("TrafficSignalLens", world)
         self.assertIn("_build_traffic_signals()", world.split("func _ready()", 1)[1])
