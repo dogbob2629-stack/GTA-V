@@ -60,6 +60,15 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("light.shadow_enabled = false", world)
         self.assertIn("_build_street_lights()", world.split("func _ready()", 1)[1])
 
+    def test_city_has_benches_and_public_bins(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("func _build_street_furniture()", world)
+        self.assertIn("bench_material.albedo_color", world)
+        self.assertIn("bin_material.albedo_color", world)
+        self.assertIn("var bench_z := segment_center + 4.0", world)
+        self.assertIn("var bin_z := segment_center - 4.0", world)
+        self.assertIn("_build_street_furniture()", world.split("func _ready()", 1)[1])
+
     def test_city_has_traffic_signal_models(self):
         world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
         self.assertIn("func _build_traffic_signals()", world)
