@@ -44,6 +44,15 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("_build_sidewalks()", world.split("func _ready()", 1)[1])
         self.assertIn("_build_road_markings()", world.split("func _ready()", 1)[1])
 
+    def test_city_buildings_have_deterministic_facade_variants(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("var style := rng.randi_range(0, 2)", world)
+        self.assertIn("func _building_color(style: int", world)
+        self.assertIn("func _build_building_facade(", world)
+        self.assertIn("window_material.albedo_color", world)
+        self.assertIn("roof_trim", world)
+        self.assertIn("_build_building_facade(building_center, width, height, depth, style)", world)
+
     def test_mobile_controls_are_wired_for_ios(self):
         main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
         mobile = (ROOT / "scripts/mobile_controls.gd").read_text(encoding="utf-8")
