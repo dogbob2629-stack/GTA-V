@@ -72,6 +72,13 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, walk_speed * 7.0 * delta)
 	move_and_slide()
 
+func teleport_to_position(destination: Vector3) -> void:
+	global_position = destination
+	velocity = Vector3.ZERO
+	is_driving = false
+	if _body_mesh != null:
+		_set_character_visible(true)
+
 func set_vehicle(value: CharacterBody3D) -> void:
 	vehicle = value
 
