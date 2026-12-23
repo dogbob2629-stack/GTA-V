@@ -18,6 +18,7 @@ var _performance_frame_count := 0
 var _low_performance_samples := 0
 var _high_performance_samples := 0
 var _active_quality := GraphicsQuality.Quality.ULTRA
+var _store_status_label: Label
 
 func _ready() -> void:
 	_build_environment()
@@ -34,6 +35,7 @@ func _ready() -> void:
 	player.name = "Player"
 	player.position = Vector3(0, 1.2, 6.5)
 	player.set_vehicle(vehicle)
+	player.store_status_changed.connect(_on_store_status_changed)
 	add_child(player)
 	city.interior_transition_requested.connect(player.teleport_to_position)
 
@@ -49,6 +51,7 @@ func _ready() -> void:
 		player.mobile_control_enabled = true
 
 	_build_hud()
+	_on_store_status_changed(player.get_store_status())
 	GraphicsQuality.apply_quality(self, _active_quality)
 
 func _process(delta: float) -> void:
@@ -139,6 +142,20 @@ func _build_hud() -> void:
 	quality_picker.select(3)
 	quality_picker.item_selected.connect(_on_graphics_quality_selected)
 	layer.add_child(quality_picker)
+
+	_store_status_label = Label.new()
+	_store_status_label.name = "StoreStatus"
+	_store_status_label.position = Vector2(18, 142)
+	_store_status_label.add_theme_font_size_override("font_size", 16)
+	_store_status_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.62))
+	_store_status_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	_store_status_label.add_theme_constant_override("shadow_offset_x", 2)
+	_store_status_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(_store_status_label)
+
+func _on_store_status_changed(message: String) -> void:
+	if is_instance_valid(_store_status_label):
+		_store_status_label.text = message
 
 func _on_graphics_quality_selected(index: int) -> void:
 	_auto_quality_enabled = index == 3

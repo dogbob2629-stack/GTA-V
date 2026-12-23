@@ -1,5 +1,9 @@
 extends CharacterBody3D
 
+const StoreEconomy = preload("res://scripts/store_economy.gd")
+
+signal store_status_changed(message: String)
+
 @export var walk_speed: float = 5.5
 @export var sprint_speed: float = 8.5
 @export var mouse_sensitivity: float = 0.0022
@@ -18,6 +22,7 @@ var vehicle: CharacterBody3D
 var is_driving := false
 var _body_mesh: MeshInstance3D
 var _body_collision: CollisionShape3D
+var store_economy = StoreEconomy.new()
 
 func _ready() -> void:
 	_add_body_visuals()
@@ -27,7 +32,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and not (event is InputEventKey and event.is_echo()):
-		toggle_vehicle()
+		request_interaction()
 		return
 	if mobile_control_enabled:
 		return
@@ -114,6 +119,40 @@ func request_mobile_jump() -> void:
 func request_vehicle_toggle() -> void:
 	mobile_control_enabled = true
 	toggle_vehicle()
+
+func request_interaction() -> void:
+	if not _try_store_interaction():
+		toggle_vehicle()
+
+func get_store_status() -> String:
+	return "Баланс: $%d  |  Корзина: %d шт. ($%d)" % [
+		store_economy.balance,
+		store_economy.get_basket_count(),
+		store_economy.get_basket_total()
+	]
+
+func _try_store_interaction() -> bool:
+	if is_driving:
+		return false
+	var player_xz := Vector2(global_position.x, global_position.z)
+	if global_position.x < 994.8 or global_position.x > 1005.2 or global_position.z < 995.5 or global_position.z > 1004.5:
+		return false
+	var checkout_position := Vector2(1000.0, 997.65)
+	if player_xz.distance_to(checkout_position) <= 2.5:
+		var checkout_result: Dictionary = store_economy.checkout()
+		store_status_changed.emit(str(checkout_result["message"]) + "\n" + get_store_status())
+		return true
+	var shelf_row := clampi(roundi((global_position.z - 998.3) / 1.7), 0, 2)
+	var shelf_position := Vector2(996.45, 998.3 + float(shelf_row) * 1.7)
+	if player_xz.distance_to(shelf_position) <= 2.6:
+		var product_ids: Array[String] = ["water", "snack", "juice"]
+		var product_id := product_ids[shelf_row]
+		var added: bool = store_economy.add_to_basket(product_id)
+		var product_name: String = StoreEconomy.PRODUCT_CATALOG[product_id]["name"]
+		var message := "В корзине: " + product_name if added else "Товар закончился: " + product_name
+		store_status_changed.emit(message + "\n" + get_store_status())
+		return true
+	return false
 
 func apply_mobile_look(delta: Vector2) -> void:
 	mobile_control_enabled = true
