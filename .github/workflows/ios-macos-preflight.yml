@@ -1,0 +1,44 @@
+name: iOS macOS preflight
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/ios-macos-preflight.yml"
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+      - "tests/**"
+
+jobs:
+  macos-toolchain:
+    # The repository is public, so standard GitHub-hosted macOS runners are free.
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify Xcode toolchain
+        run: |
+          xcodebuild -version
+          xcrun --version
+
+      - name: Set up Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+
+      - name: Verify Godot version
+        run: godot --version
+
+      - name: Import project and parse scripts on macOS
+        run: godot --headless --editor --path . --quit
+
+      - name: Launch main scene headlessly on macOS
+        run: godot --headless --path . --quit-after 5
+
+      - name: Run Godot-native foundation tests on macOS
+        run: godot --headless --path . --script res://tests/project_validation.gd
