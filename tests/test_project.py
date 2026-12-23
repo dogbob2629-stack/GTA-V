@@ -125,6 +125,9 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("lit_window_material.emission_enabled = true", world)
         self.assertIn("window_surface := lit_window_material", world)
         self.assertIn("emission_energy_multiplier = 0.8", world)
+        self.assertIn("rooftop_material.metallic = 0.42", world)
+        self.assertIn("var unit_count := 1 + style", world)
+        self.assertIn("rooftop_y := building_center.y + height / 2.0 + 0.42", world)
 
     def test_mobile_controls_are_wired_for_ios(self):
         main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
