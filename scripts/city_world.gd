@@ -1,5 +1,7 @@
 extends Node3D
 
+signal interior_transition_requested(destination: Vector3)
+
 const BLOCKS_PER_SIDE := 4
 const BLOCK_SIZE := 18.0
 const ROAD_WIDTH := 9.0
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_build_traffic_signals()
 	_build_traffic_signs()
 	_build_buildings()
+	_build_demo_store_interior()
 
 func _build_ground() -> void:
 	var ground := StaticBody3D.new()
@@ -274,6 +277,54 @@ func _build_buildings() -> void:
 			var building_center := Vector3(center_x, height / 2.0 + 0.1, center_z)
 			_add_box(Vector3(width, height, depth), building_center, material, true)
 			_build_building_facade(building_center, width, height, depth, style)
+
+func _build_demo_store_interior() -> void:
+	var interior_origin := Vector3(1000.0, 0.0, 1000.0)
+	var floor_material := StandardMaterial3D.new()
+	floor_material.albedo_color = Color(0.38, 0.36, 0.31)
+	var wall_material := StandardMaterial3D.new()
+	wall_material.albedo_color = Color(0.72, 0.69, 0.59)
+	var counter_material := StandardMaterial3D.new()
+	counter_material.albedo_color = Color(0.24, 0.16, 0.1)
+	_add_box(Vector3(9.0, 0.25, 8.0), interior_origin + Vector3(0, -0.13, 0), floor_material, true)
+	_add_box(Vector3(9.0, 3.2, 0.22), interior_origin + Vector3(0, 1.6, -4.0), wall_material, true)
+	_add_box(Vector3(0.22, 3.2, 8.0), interior_origin + Vector3(-4.5, 1.6, 0), wall_material, true)
+	_add_box(Vector3(0.22, 3.2, 8.0), interior_origin + Vector3(4.5, 1.6, 0), wall_material, true)
+	_add_box(Vector3(9.0, 0.22, 8.0), interior_origin + Vector3(0, 3.2, 0), wall_material, false)
+	_add_box(Vector3(4.2, 1.0, 0.9), interior_origin + Vector3(0, 0.55, -2.35), counter_material, true)
+	_add_box(Vector3(0.22, 2.8, 8.0), interior_origin + Vector3(-4.5, 1.4, 0), wall_material, true)
+	var ceiling_light := OmniLight3D.new()
+	ceiling_light.position = interior_origin + Vector3(0, 2.65, 0)
+	ceiling_light.light_color = Color(1.0, 0.83, 0.62)
+	ceiling_light.light_energy = 1.15
+	ceiling_light.omni_range = 10.0
+	ceiling_light.shadow_enabled = false
+	add_child(ceiling_light)
+	var shelf_material := StandardMaterial3D.new()
+	shelf_material.albedo_color = Color(0.25, 0.3, 0.34)
+	for shelf_index in range(3):
+		_add_box(Vector3(0.55, 1.7, 0.65), interior_origin + Vector3(-3.55, 0.9, -1.7 + float(shelf_index) * 1.7), shelf_material, true)
+	var exterior_position := Vector3(-span_for_portal() / 2.0 + ROAD_WIDTH + 9.0, 0.0, -span_for_portal() / 2.0 + ROAD_WIDTH + 9.0 - 8.0)
+	_create_interior_trigger("StoreEntrance", exterior_position, interior_origin + Vector3(0, 0.15, 2.8))
+	_create_interior_trigger("StoreExit", interior_origin + Vector3(0, 0.0, 2.8), exterior_position + Vector3(0, 0.0, 1.8))
+
+func span_for_portal() -> float:
+	return float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
+
+func _create_interior_trigger(trigger_name: String, trigger_position: Vector3, destination: Vector3) -> void:
+	var area := Area3D.new()
+	area.name = trigger_name
+	area.position = trigger_position
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.2, 2.4, 1.6)
+	shape_node.shape = shape
+	area.add_child(shape_node)
+	area.body_entered.connect(func(body: Node3D) -> void:
+		if body.name == "Player":
+			interior_transition_requested.emit(destination)
+	)
+	add_child(area)
 
 func _building_color(style: int, rng: RandomNumberGenerator) -> Color:
 	match style:
