@@ -15,6 +15,12 @@ func _run_checks() -> void:
 	_check_file("scripts/graphics_quality.gd")
 	_check_file("scripts/city_world.gd")
 	_check_file("scripts/vehicle_controller.gd")
+	_check_script_loadable("scripts/main.gd")
+	_check_script_loadable("scripts/player_controller.gd")
+	_check_script_loadable("scripts/mobile_controls.gd")
+	_check_script_loadable("scripts/graphics_quality.gd")
+	_check_script_loadable("scripts/city_world.gd")
+	_check_script_loadable("scripts/vehicle_controller.gd")
 
 	_check_contains("project.godot", 'run/main_scene="res://scenes/main.tscn"')
 	_check_contains("project.godot", 'window/handheld/orientation=0')
@@ -160,3 +166,12 @@ func _check_ready_calls(relative_path: String, expected_calls: Array[String]) ->
 	for expected in expected_calls:
 		if not ready_body.contains(expected):
 			_failures.append("Expected _ready() call was not found in %s: %s" % [relative_path, expected])
+
+func _check_script_loadable(relative_path: String) -> void:
+	_checks_run += 1
+	var script_resource = load("res://" + relative_path)
+	if script_resource == null:
+		_failures.append("Godot could not load script: " + relative_path)
+		return
+	if not script_resource is Script or not script_resource.can_instantiate():
+		_failures.append("Godot could not compile script: " + relative_path)
