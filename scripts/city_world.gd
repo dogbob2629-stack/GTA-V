@@ -289,6 +289,11 @@ func _build_building_facade(building_center: Vector3, width: float, height: floa
 	window_material.albedo_color = Color(0.12, 0.22, 0.3)
 	window_material.metallic = 0.25
 	window_material.roughness = 0.22
+	var lit_window_material := StandardMaterial3D.new()
+	lit_window_material.albedo_color = Color(0.78, 0.72, 0.48)
+	lit_window_material.emission_enabled = true
+	lit_window_material.emission = Color(1.0, 0.72, 0.36)
+	lit_window_material.emission_energy_multiplier = 0.8
 	var trim_material := StandardMaterial3D.new()
 	trim_material.albedo_color = Color(0.18, 0.2, 0.22) if style == 1 else Color(0.72, 0.68, 0.58)
 	var columns := maxi(2, int(width / 3.0))
@@ -302,7 +307,8 @@ func _build_building_facade(building_center: Vector3, width: float, height: floa
 				continue
 			var window_x := building_center.x - width / 2.0 + (float(column_index) + 0.5) * width / float(columns)
 			var window_z := building_center.z - depth / 2.0 - 0.055
-			_add_box(Vector3(window_width, window_height, 0.07), Vector3(window_x, window_y, window_z), window_material, false)
+			var window_surface := lit_window_material if (floor_index * 3 + column_index + style) % 4 == 0 else window_material
+			_add_box(Vector3(window_width, window_height, 0.07), Vector3(window_x, window_y, window_z), window_surface, false)
 	var facade_front := building_center.z - depth / 2.0 - 0.11
 	var ground_floor := building_center.y - height / 2.0
 	var door_material := StandardMaterial3D.new()
