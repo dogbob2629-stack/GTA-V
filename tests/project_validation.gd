@@ -79,7 +79,6 @@ func _run_checks() -> void:
 	_check_contains("scripts/vehicle_controller.gd", "func _build_lights()")
 	_check_contains("scripts/vehicle_controller.gd", "func _update_brake_lights()")
 
-
 	_check_contains_many("scripts/city_world.gd", [
 		"SIDEWALK_WIDTH", "crosswalk_offset", "divider_material.albedo_color",
 		"edge_material.albedo_color", "segment_center", "OmniLight3D.new()",
@@ -233,7 +232,7 @@ func _check_store_economy() -> void:
 	if invalid_file != null:
 		invalid_file.store_string("{invalid json")
 		invalid_file.close()
-	var before_invalid_load := economy.balance
+	var before_invalid_load: int = int(economy.balance)
 	_checks_run += 1
 	if economy.load_game(invalid_path) or economy.balance != before_invalid_load:
 		_failures.append("Invalid save data changed the current game state")
