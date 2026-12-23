@@ -7,6 +7,23 @@ on:
     branches: [main]
 
 jobs:
+  godot-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Godot 4.3
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - name: Verify Godot version
+        run: godot --version
+      - name: Import project and parse scripts
+        run: godot --headless --editor --path . --quit
+      - name: Launch main scene headlessly
+        run: godot --headless --path . --quit-after 5
+
   foundation-tests:
     runs-on: ubuntu-latest
     steps:
