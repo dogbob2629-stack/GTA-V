@@ -35,6 +35,7 @@ func _ready() -> void:
 	player.position = Vector3(0, 1.2, 6.5)
 	player.set_vehicle(vehicle)
 	add_child(player)
+	city.interior_transition_requested.connect(player.teleport_to_position)
 
 	if OS.has_feature("ios") or OS.has_feature("android"):
 		var touch_controls := MobileControls.new()
