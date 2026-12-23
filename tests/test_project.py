@@ -122,6 +122,9 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("display_glass.transparency", world)
         self.assertIn("product_material.albedo_color", world)
         self.assertIn("for display_side in [-1.0, 1.0]", world)
+        self.assertIn("lit_window_material.emission_enabled = true", world)
+        self.assertIn("window_surface := lit_window_material", world)
+        self.assertIn("emission_energy_multiplier = 0.8", world)
 
     def test_mobile_controls_are_wired_for_ios(self):
         main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
