@@ -157,6 +157,9 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("func _process(delta: float)", main)
         self.assertIn("_auto_quality_enabled = index == 3", main)
         self.assertIn("_set_active_quality", main)
+        self.assertIn("_low_performance_samples = 0", main)
+        self.assertIn("_high_performance_samples = 0", main)
+        self.assertIn("PERFORMANCE_SAMPLE_SECONDS := 3.0", main)
         self.assertIn("static func apply_quality", quality)
         self.assertIn("sun.shadow_enabled = quality != Quality.COMPATIBILITY", quality)
 
