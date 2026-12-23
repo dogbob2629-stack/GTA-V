@@ -1,6 +1,8 @@
 name: iOS macOS preflight
 
 on:
+  push:
+    branches: [feature/ios-macos-preflight]
   workflow_dispatch:
   pull_request:
     branches: [main]
