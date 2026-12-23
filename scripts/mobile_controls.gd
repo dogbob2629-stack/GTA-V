@@ -64,7 +64,7 @@ func _build_joystick() -> void:
 func _build_action_buttons() -> void:
 	_sprint_button = _make_action_button("БЕГ")
 	_jump_button = _make_action_button("ПРЫЖОК")
-	_vehicle_button = _make_action_button("СЕСТЬ / ВЫЙТИ")
+	_vehicle_button = _make_action_button("ДЕЙСТВИЕ")
 	_sprint_button.button_down.connect(func(): sprint_changed.emit(true))
 	_sprint_button.button_up.connect(func(): sprint_changed.emit(false))
 	_jump_button.pressed.connect(func(): jump_requested.emit())

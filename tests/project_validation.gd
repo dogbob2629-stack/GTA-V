@@ -15,12 +15,14 @@ func _run_checks() -> void:
 	_check_file("scripts/graphics_quality.gd")
 	_check_file("scripts/city_world.gd")
 	_check_file("scripts/vehicle_controller.gd")
+	_check_file("scripts/store_economy.gd")
 	_check_script_loadable("scripts/main.gd")
 	_check_script_loadable("scripts/player_controller.gd")
 	_check_script_loadable("scripts/mobile_controls.gd")
 	_check_script_loadable("scripts/graphics_quality.gd")
 	_check_script_loadable("scripts/city_world.gd")
 	_check_script_loadable("scripts/vehicle_controller.gd")
+	_check_script_loadable("scripts/store_economy.gd")
 
 	_check_contains("project.godot", 'run/main_scene="res://scenes/main.tscn"')
 	_check_contains("project.godot", 'window/handheld/orientation=0')
@@ -63,6 +65,10 @@ func _run_checks() -> void:
 	_check_contains("scripts/player_controller.gd", 'camera_rig.name = "ThirdPersonCameraRig"')
 	_check_contains("scripts/player_controller.gd", "func teleport_to_position(destination: Vector3)")
 	_check_contains("scripts/vehicle_controller.gd", "func drive(input_vector: Vector2, delta: float)")
+	_check_contains("scripts/player_controller.gd", "func request_interaction()")
+	_check_contains("scripts/player_controller.gd", "store_economy.checkout()")
+	_check_contains("scripts/main.gd", "StoreStatus")
+	_check_contains("scripts/mobile_controls.gd", '_make_action_button("ДЕЙСТВИЕ")')
 	_check_contains("scripts/vehicle_controller.gd", "func _process_impact(incoming_velocity: Vector3)")
 	_check_contains("scripts/vehicle_controller.gd", "func _update_damage_visuals()")
 	_check_contains("scripts/vehicle_controller.gd", "func _build_lights()")
@@ -128,6 +134,7 @@ func _run_checks() -> void:
 		"_build_traffic_signals()", "_build_traffic_signs()"
 	])
 
+	_check_store_economy()
 	print("Godot foundation checks: %d passed, %d failed." % [_checks_run - _failures.size(), _failures.size()])
 	for failure in _failures:
 		push_error(failure)
@@ -174,3 +181,35 @@ func _check_script_loadable(relative_path: String) -> void:
 		return
 	if not script_resource is Script or not script_resource.can_instantiate():
 		_failures.append("Godot could not compile script: " + relative_path)
+
+func _check_store_economy() -> void:
+	var economy_script = load("res://scripts/store_economy.gd")
+	var economy = economy_script.new()
+	_checks_run += 1
+	if economy.balance != 100:
+		_failures.append("Store economy should start with $100")
+		return
+	_checks_run += 1
+	if not economy.add_to_basket("water"):
+		_failures.append("Store should allow adding an in-stock product")
+		return
+	_checks_run += 1
+	if economy.get_basket_total() != 5 or economy.get_basket_count() != 1:
+		_failures.append("Store basket total/count is incorrect")
+		return
+	var successful_checkout: Dictionary = economy.checkout()
+	_checks_run += 1
+	if not bool(successful_checkout["success"]) or economy.balance != 95 or int(economy.stock["water"]) != 7:
+		_failures.append("Successful checkout did not charge balance and reduce stock")
+		return
+	economy.balance = 1
+	economy.add_to_basket("snack")
+	var failed_checkout: Dictionary = economy.checkout()
+	_checks_run += 1
+	if bool(failed_checkout["success"]) or economy.balance != 1 or economy.get_basket_count() != 1 or int(economy.stock["snack"]) != 6:
+		_failures.append("Insufficient-funds checkout changed balance, basket, or stock")
+		return
+	economy.stock["juice"] = 0
+	_checks_run += 1
+	if economy.add_to_basket("juice"):
+		_failures.append("Store allowed adding an out-of-stock product")
