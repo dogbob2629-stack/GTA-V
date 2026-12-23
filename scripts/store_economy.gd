@@ -96,7 +96,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	var data: Dictionary = parsed
 	if int(data.get("version", -1)) != SAVE_VERSION:
 		return false
-	if not data.get("balance") is int or int(data["balance"]) < 0:
+	if not _is_non_negative_integer(data.get("balance", null)):
 		return false
 	if not data.get("stock") is Dictionary or not data.get("inventory") is Dictionary:
 		return false
@@ -105,9 +105,9 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	for product_id in PRODUCT_CATALOG:
 		var stock_value: Variant = data["stock"].get(product_id, null)
 		var inventory_value: Variant = data["inventory"].get(product_id, null)
-		if not stock_value is int or int(stock_value) < 0:
+		if not _is_non_negative_integer(stock_value):
 			return false
-		if not inventory_value is int or int(inventory_value) < 0:
+		if not _is_non_negative_integer(inventory_value):
 			return false
 		loaded_stock[product_id] = int(stock_value)
 		loaded_inventory[product_id] = int(inventory_value)
@@ -116,3 +116,11 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	inventory = loaded_inventory
 	basket.clear()
 	return true
+
+
+func _is_non_negative_integer(value: Variant) -> bool:
+	var value_type := typeof(value)
+	if value_type != TYPE_INT and value_type != TYPE_FLOAT:
+		return false
+	var number := float(value)
+	return number >= 0.0 and number == floor(number)
