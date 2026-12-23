@@ -310,6 +310,21 @@ func _build_building_facade(building_center: Vector3, width: float, height: floa
 	door_material.metallic = 0.18
 	door_material.roughness = 0.24
 	_add_box(Vector3(1.15, 2.25, 0.09), Vector3(building_center.x, ground_floor + 1.13, facade_front), door_material, false)
+	var display_glass := StandardMaterial3D.new()
+	display_glass.albedo_color = Color(0.42, 0.68, 0.78, 0.42)
+	display_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	display_glass.roughness = 0.12
+	var display_frame := StandardMaterial3D.new()
+	display_frame.albedo_color = trim_material.albedo_color
+	var product_material := StandardMaterial3D.new()
+	product_material.albedo_color = [Color(0.82, 0.28, 0.12), Color(0.16, 0.48, 0.32), Color(0.82, 0.66, 0.2)][style]
+	for display_side in [-1.0, 1.0]:
+		var display_x := building_center.x + display_side * 2.15
+		_add_box(Vector3(1.65, 1.75, 0.1), Vector3(display_x, ground_floor + 1.35, facade_front - 0.015), display_glass, false)
+		_add_box(Vector3(1.78, 0.1, 0.18), Vector3(display_x, ground_floor + 0.48, facade_front - 0.09), display_frame, false)
+		_add_box(Vector3(1.78, 0.1, 0.18), Vector3(display_x, ground_floor + 2.22, facade_front - 0.09), display_frame, false)
+		_add_box(Vector3(0.42, 0.55, 0.42), Vector3(display_x - 0.42, ground_floor + 0.78, facade_front - 0.24), product_material, false)
+		_add_box(Vector3(0.42, 0.72, 0.42), Vector3(display_x + 0.35, ground_floor + 0.86, facade_front - 0.24), product_material, false)
 	var sign_material := StandardMaterial3D.new()
 	sign_material.albedo_color = Color(0.08, 0.22, 0.3) if style == 1 else Color(0.42, 0.16, 0.055)
 	_add_box(Vector3(minf(width - 1.0, 5.8), 0.62, 0.16), Vector3(building_center.x, ground_floor + 2.72, facade_front - 0.025), sign_material, false)
