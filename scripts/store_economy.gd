@@ -1,6 +1,8 @@
 extends RefCounted
-## Простая игровая экономика демонстрационного магазина.
+## Экономика магазина, инвентарь и локальное сохранение прогресса.
 
+const SAVE_PATH := "user://player_save.json"
+const SAVE_VERSION := 1
 const PRODUCT_CATALOG: Dictionary = {
 	"water": {"name": "Вода", "price": 5, "stock": 8},
 	"snack": {"name": "Перекус", "price": 8, "stock": 6},
@@ -10,10 +12,12 @@ const PRODUCT_CATALOG: Dictionary = {
 var balance: int = 100
 var basket: Array[String] = []
 var stock: Dictionary = {}
+var inventory: Dictionary = {}
 
 func _init() -> void:
 	for product_id in PRODUCT_CATALOG:
 		stock[product_id] = int(PRODUCT_CATALOG[product_id]["stock"])
+		inventory[product_id] = 0
 
 func add_to_basket(product_id: String) -> bool:
 	if not PRODUCT_CATALOG.has(product_id):
@@ -36,6 +40,14 @@ func get_basket_total() -> int:
 		total += int(PRODUCT_CATALOG[product_id]["price"])
 	return total
 
+func get_inventory_summary() -> String:
+	var entries: Array[String] = []
+	for product_id in PRODUCT_CATALOG:
+		var count := int(inventory.get(product_id, 0))
+		if count > 0:
+			entries.append("%s ×%d" % [str(PRODUCT_CATALOG[product_id]["name"]), count])
+	return ", ".join(entries) if not entries.is_empty() else "пусто"
+
 func checkout() -> Dictionary:
 	if basket.is_empty():
 		return {"success": false, "message": "Корзина пуста"}
@@ -46,7 +58,61 @@ func checkout() -> Dictionary:
 	for product_id in basket:
 		purchased_counts[product_id] = int(purchased_counts.get(product_id, 0)) + 1
 	for product_id in purchased_counts:
-		stock[product_id] = maxi(0, int(stock.get(product_id, 0)) - int(purchased_counts[product_id]))
+		var count := int(purchased_counts[product_id])
+		stock[product_id] = maxi(0, int(stock.get(product_id, 0)) - count)
+		inventory[product_id] = int(inventory.get(product_id, 0)) + count
 	balance -= total
 	basket.clear()
-	return {"success": true, "message": "Покупка оплачена: $%d" % total}
+	var saved := save_game()
+	var message := "Покупка оплачена: $%d" % total
+	if not saved:
+		message += " (не удалось сохранить прогресс)"
+	return {"success": true, "message": message, "saved": saved}
+
+func save_game(path: String = SAVE_PATH) -> bool:
+	var save_data := {
+		"version": SAVE_VERSION,
+		"balance": balance,
+		"stock": stock,
+		"inventory": inventory,
+	}
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(save_data))
+	file.close()
+	return true
+
+func load_game(path: String = SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return false
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not parsed is Dictionary:
+		return false
+	var data: Dictionary = parsed
+	if int(data.get("version", -1)) != SAVE_VERSION:
+		return false
+	if not data.get("balance") is int or int(data["balance"]) < 0:
+		return false
+	if not data.get("stock") is Dictionary or not data.get("inventory") is Dictionary:
+		return false
+	var loaded_stock: Dictionary = {}
+	var loaded_inventory: Dictionary = {}
+	for product_id in PRODUCT_CATALOG:
+		var stock_value: Variant = data["stock"].get(product_id, null)
+		var inventory_value: Variant = data["inventory"].get(product_id, null)
+		if not stock_value is int or int(stock_value) < 0:
+			return false
+		if not inventory_value is int or int(inventory_value) < 0:
+			return false
+		loaded_stock[product_id] = int(stock_value)
+		loaded_inventory[product_id] = int(inventory_value)
+	balance = int(data["balance"])
+	stock = loaded_stock
+	inventory = loaded_inventory
+	basket.clear()
+	return true

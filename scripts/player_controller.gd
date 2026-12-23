@@ -25,6 +25,7 @@ var _body_collision: CollisionShape3D
 var store_economy = StoreEconomy.new()
 
 func _ready() -> void:
+	store_economy.load_game()
 	_add_body_visuals()
 	_setup_camera()
 	if not OS.has_feature("headless") and not OS.has_feature("ios") and not OS.has_feature("android"):
@@ -129,7 +130,7 @@ func get_store_status() -> String:
 		store_economy.balance,
 		store_economy.get_basket_count(),
 		store_economy.get_basket_total()
-	]
+	] + "\nИнвентарь: " + store_economy.get_inventory_summary()
 
 func _try_store_interaction() -> bool:
 	if is_driving:
