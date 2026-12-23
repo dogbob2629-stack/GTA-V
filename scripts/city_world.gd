@@ -292,7 +292,6 @@ func _build_demo_store_interior() -> void:
 	_add_box(Vector3(0.22, 3.2, 8.0), interior_origin + Vector3(4.5, 1.6, 0), wall_material, true)
 	_add_box(Vector3(9.0, 0.22, 8.0), interior_origin + Vector3(0, 3.2, 0), wall_material, false)
 	_add_box(Vector3(4.2, 1.0, 0.9), interior_origin + Vector3(0, 0.55, -2.35), counter_material, true)
-	_add_box(Vector3(0.22, 2.8, 8.0), interior_origin + Vector3(-4.5, 1.4, 0), wall_material, true)
 	var ceiling_light := OmniLight3D.new()
 	ceiling_light.position = interior_origin + Vector3(0, 2.65, 0)
 	ceiling_light.light_color = Color(1.0, 0.83, 0.62)
@@ -305,8 +304,8 @@ func _build_demo_store_interior() -> void:
 	for shelf_index in range(3):
 		_add_box(Vector3(0.55, 1.7, 0.65), interior_origin + Vector3(-3.55, 0.9, -1.7 + float(shelf_index) * 1.7), shelf_material, true)
 	var exterior_position := Vector3(-span_for_portal() / 2.0 + ROAD_WIDTH + 9.0, 0.0, -span_for_portal() / 2.0 + ROAD_WIDTH + 9.0 - 8.0)
-	_create_interior_trigger("StoreEntrance", exterior_position, interior_origin + Vector3(0, 0.15, 2.8))
-	_create_interior_trigger("StoreExit", interior_origin + Vector3(0, 0.0, 2.8), exterior_position + Vector3(0, 0.0, 1.8))
+	_create_interior_trigger("StoreEntrance", exterior_position, interior_origin + Vector3(0, 0.15, 0.5))
+	_create_interior_trigger("StoreExit", interior_origin + Vector3(0, 0.0, 3.1), exterior_position + Vector3(0, 0.0, -2.0))
 
 func span_for_portal() -> float:
 	return float(BLOCKS_PER_SIDE) * (BLOCK_SIZE + ROAD_WIDTH)
