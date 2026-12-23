@@ -62,6 +62,70 @@ func _run_checks() -> void:
 	_check_contains("scripts/vehicle_controller.gd", "func _build_lights()")
 	_check_contains("scripts/vehicle_controller.gd", "func _update_brake_lights()")
 
+
+	_check_contains_many("scripts/city_world.gd", [
+		"SIDEWALK_WIDTH", "crosswalk_offset", "divider_material.albedo_color",
+		"edge_material.albedo_color", "segment_center", "OmniLight3D.new()",
+		"light.omni_range = 9.0", "light.shadow_enabled = false",
+		"bench_material.albedo_color", "bin_material.albedo_color",
+		"var bench_z := segment_center + 4.0", "var bin_z := segment_center - 4.0",
+		"BusStopLabel", 'bus_label.text = "BUS"', "timetable_material.albedo_color",
+		"func _signal_lens_material(color: Color)", "SphereMesh.new()", "TrafficSignalLens",
+		"const TRAFFIC_PHASE_DURATION := 7.0", "_signal_phase = (_signal_phase + 1) % 3",
+		"func _set_traffic_phase(phase: int)", "material.emission_enabled = active",
+		"StopSignLabel", 'sign_label.text = "STOP"', "Label3D.new()",
+		"var style := rng.randi_range(0, 2)", "func _building_color(style: int",
+		"window_material.albedo_color", "roof_trim",
+		"var facade_front", "door_material.albedo_color", "StorefrontLabel",
+		'["MARKET", "CAFE", "SHOP"][style]', "awning_material.albedo_color",
+		"ground_floor + 2.35", "display_glass.transparency", "product_material.albedo_color",
+		"for display_side in [-1.0, 1.0]", "lit_window_material.emission_enabled = true",
+		"window_surface := lit_window_material", "emission_energy_multiplier = 0.8",
+		"rooftop_material.metallic = 0.42", "var unit_count := 1 + style",
+		"rooftop_y := building_center.y + height / 2.0 + 0.42",
+		"signal interior_transition_requested(destination: Vector3)",
+		"func _create_interior_trigger(", "interior_transition_requested.emit(destination)",
+		"var product_materials: Array[StandardMaterial3D] = []",
+		"for product_index in range(3)", "StoreInteriorSign",
+		"display_material.emission_enabled = true",
+		"interior_origin + Vector3(1.25, 1.38, -2.56)"
+	])
+	_check_contains_many("scripts/mobile_controls.gd", [
+		"_joystick_radius * 0.12", "scale_factor"
+	])
+	_check_contains_many("scripts/main.gd", [
+		"request_vehicle_toggle", "GraphicsQuality.Quality.ULTRA",
+		"СОВМЕСТИМОСТЬ", "АВТО (ПО FPS)", "LOW_SAMPLES_TO_DOWNGRADE := 2",
+		"HIGH_SAMPLES_TO_UPGRADE := 4", "_auto_quality_enabled = index == 3",
+		"_set_active_quality", "_low_performance_samples = 0",
+		"_high_performance_samples = 0", "PERFORMANCE_SAMPLE_SECONDS := 3.0",
+		"VehicleController.new()", "player.set_vehicle(vehicle)",
+		"func _build_buildings"
+	])
+	_check_contains_many("scripts/graphics_quality.gd", [
+		"sun.shadow_enabled = quality != Quality.COMPATIBILITY"
+	])
+	_check_contains_many("scripts/player_controller.gd", [
+		"camera_rig.spring_length = 5.2", "camera_rig.collision_mask = 1",
+		"camera_rig.add_child(camera)", 'event.is_action_pressed("interact")',
+		"func toggle_vehicle()"
+	])
+	_check_contains_many("scripts/vehicle_controller.gd", [
+		"get_slide_collision_count()", "impact_speed_loss",
+		"_paint_material.roughness", "SpotLight3D.new()",
+		"emission_energy_multiplier = 3.2 if _was_braking else 0.7"
+	])
+	_check_contains("project.godot", 'physical_keycode":70')
+
+	_check_ready_calls("scripts/city_world.gd", [
+		"_build_sidewalks()", "_build_road_markings()", "_build_lane_markings()",
+		"_build_street_lights()", "_build_street_furniture()", "_build_bus_stops()",
+		"_build_traffic_signals()", "_build_traffic_signs()"
+	])
+	_check_ready_calls("scripts/mobile_controls.gd", ["_reset_touch_state"])
+	_check_ready_calls("scripts/city_world.gd", ["_build_building_facade(building_center, width, height, depth, style)"])
+	_check_ready_calls("scripts/main.gd", ["_set_active_quality"])
+
 	print("Godot foundation checks: %d passed, %d failed." % [_checks_run - _failures.size(), _failures.size()])
 	for failure in _failures:
 		push_error(failure)
@@ -80,3 +144,22 @@ func _check_contains(relative_path: String, expected: String) -> void:
 	var source := FileAccess.get_file_as_string("res://" + relative_path)
 	if not source.contains(expected):
 		_failures.append("Expected text was not found in %s: %s" % [relative_path, expected])
+
+func _check_contains_many(relative_path: String, expected_values: Array[String]) -> void:
+	for expected in expected_values:
+		_check_contains(relative_path, expected)
+
+func _check_ready_calls(relative_path: String, expected_calls: Array[String]) -> void:
+	_checks_run += 1
+	if not FileAccess.file_exists("res://" + relative_path):
+		_failures.append("Cannot inspect _ready() in missing file: " + relative_path)
+		return
+	var source := FileAccess.get_file_as_string("res://" + relative_path)
+	var ready_position := source.find("func _ready()")
+	if ready_position < 0:
+		_failures.append("Missing _ready() in " + relative_path)
+		return
+	var ready_body := source.substr(ready_position)
+	for expected in expected_calls:
+		if not ready_body.contains(expected):
+			_failures.append("Expected _ready() call was not found in %s: %s" % [relative_path, expected])
