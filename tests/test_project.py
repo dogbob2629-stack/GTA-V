@@ -163,6 +163,19 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("static func apply_quality", quality)
         self.assertIn("sun.shadow_enabled = quality != Quality.COMPATIBILITY", quality)
 
+    def test_demo_store_interior_has_entry_and_exit_triggers(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
+        player = (ROOT / "scripts/player_controller.gd").read_text(encoding="utf-8")
+        self.assertIn("signal interior_transition_requested(destination: Vector3)", world)
+        self.assertIn("func _build_demo_store_interior()", world)
+        self.assertIn("func _create_interior_trigger(", world)
+        self.assertIn('"StoreEntrance"', world)
+        self.assertIn('"StoreExit"', world)
+        self.assertIn("interior_transition_requested.emit(destination)", world)
+        self.assertIn("city.interior_transition_requested.connect(player.teleport_to_position)", main)
+        self.assertIn("func teleport_to_position(destination: Vector3)", player)
+
     def test_player_uses_third_person_spring_arm_camera(self):
         player = (ROOT / "scripts/player_controller.gd").read_text(encoding="utf-8")
         self.assertIn("var camera_rig: SpringArm3D", player)
