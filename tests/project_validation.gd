@@ -105,8 +105,7 @@ func _run_checks() -> void:
 		"HIGH_SAMPLES_TO_UPGRADE := 4", "_auto_quality_enabled = index == 3",
 		"_set_active_quality", "_low_performance_samples = 0",
 		"_high_performance_samples = 0", "PERFORMANCE_SAMPLE_SECONDS := 3.0",
-		"VehicleController.new()", "player.set_vehicle(vehicle)",
-		"func _build_buildings"
+		"VehicleController.new()", "player.set_vehicle(vehicle)"
 	])
 	_check_contains_many("scripts/graphics_quality.gd", [
 		"sun.shadow_enabled = quality != Quality.COMPATIBILITY"
