@@ -23,6 +23,8 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Launch main scene headlessly
         run: godot --headless --path . --quit-after 5
+      - name: Run Godot-native foundation tests
+        run: godot --headless --path . --script res://tests/project_validation.gd
 
   foundation-tests:
     runs-on: ubuntu-latest
