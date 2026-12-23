@@ -119,6 +119,9 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("[\"MARKET\", \"CAFE\", \"SHOP\"][style]", world)
         self.assertIn("awning_material.albedo_color", world)
         self.assertIn("ground_floor + 2.35", world)
+        self.assertIn("display_glass.transparency", world)
+        self.assertIn("product_material.albedo_color", world)
+        self.assertIn("for display_side in [-1.0, 1.0]", world)
 
     def test_mobile_controls_are_wired_for_ios(self):
         main = (ROOT / "scripts/main.gd").read_text(encoding="utf-8")
