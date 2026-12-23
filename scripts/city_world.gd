@@ -301,8 +301,35 @@ func _build_demo_store_interior() -> void:
 	add_child(ceiling_light)
 	var shelf_material := StandardMaterial3D.new()
 	shelf_material.albedo_color = Color(0.25, 0.3, 0.34)
+	var product_materials: Array[StandardMaterial3D] = []
+	for product_color in [Color(0.82, 0.2, 0.12), Color(0.92, 0.68, 0.16), Color(0.18, 0.48, 0.72), Color(0.3, 0.66, 0.34)]:
+		var product_material := StandardMaterial3D.new()
+		product_material.albedo_color = product_color
+		product_materials.append(product_material)
 	for shelf_index in range(3):
-		_add_box(Vector3(0.55, 1.7, 0.65), interior_origin + Vector3(-3.55, 0.9, -1.7 + float(shelf_index) * 1.7), shelf_material, true)
+		var shelf_position := interior_origin + Vector3(-3.55, 0.9, -1.7 + float(shelf_index) * 1.7)
+		_add_box(Vector3(0.55, 1.7, 0.65), shelf_position, shelf_material, true)
+		for product_index in range(3):
+			var product_position := shelf_position + Vector3(0.38, 0.18 + float(product_index % 2) * 0.58, -0.2 + float(product_index) * 0.2)
+			_add_box(Vector3(0.22, 0.34, 0.16), product_position, product_materials[(shelf_index + product_index) % product_materials.size()], false)
+	var register_material := StandardMaterial3D.new()
+	register_material.albedo_color = Color(0.12, 0.14, 0.16)
+	var display_material := StandardMaterial3D.new()
+	display_material.albedo_color = Color(0.16, 0.42, 0.3)
+	display_material.emission_enabled = true
+	display_material.emission = Color(0.08, 0.28, 0.16)
+	display_material.emission_energy_multiplier = 0.55
+	_add_box(Vector3(0.72, 0.22, 0.48), interior_origin + Vector3(1.25, 1.16, -2.35), register_material, false)
+	_add_box(Vector3(0.38, 0.24, 0.06), interior_origin + Vector3(1.25, 1.38, -2.56), display_material, false)
+	var store_sign := Label3D.new()
+	store_sign.name = "StoreInteriorSign"
+	store_sign.text = "MINI MARKET"
+	store_sign.font_size = 42
+	store_sign.pixel_size = 0.012
+	store_sign.modulate = Color(0.98, 0.88, 0.62)
+	store_sign.outline_size = 6
+	store_sign.position = interior_origin + Vector3(0, 2.45, -3.82)
+	add_child(store_sign)
 	var exterior_position := Vector3(-span_for_portal() / 2.0 + ROAD_WIDTH + 9.0, 0.0, -span_for_portal() / 2.0 + ROAD_WIDTH + 9.0 - 8.0)
 	_create_interior_trigger("StoreEntrance", exterior_position, interior_origin + Vector3(0, 0.15, 0.5))
 	_create_interior_trigger("StoreExit", interior_origin + Vector3(0, 0.0, 3.1), exterior_position + Vector3(0, 0.0, -2.0))
