@@ -67,6 +67,10 @@ func _run_checks() -> void:
 	_check_contains("scripts/vehicle_controller.gd", "func drive(input_vector: Vector2, delta: float)")
 	_check_contains("scripts/player_controller.gd", "func request_interaction()")
 	_check_contains("scripts/player_controller.gd", "store_economy.checkout()")
+	_check_contains("scripts/player_controller.gd", "store_economy.load_game()")
+	_check_contains("scripts/store_economy.gd", "func save_game(")
+	_check_contains("scripts/store_economy.gd", "func load_game(")
+	_check_contains("scripts/store_economy.gd", "func get_inventory_summary()")
 	_check_contains("scripts/main.gd", "StoreStatus")
 	_check_contains("scripts/main.gd", "interaction_requested.connect(player.request_interaction)")
 	_check_contains("scripts/mobile_controls.gd", '_make_action_button("ДЕЙСТВИЕ")')
@@ -74,7 +78,6 @@ func _run_checks() -> void:
 	_check_contains("scripts/vehicle_controller.gd", "func _update_damage_visuals()")
 	_check_contains("scripts/vehicle_controller.gd", "func _build_lights()")
 	_check_contains("scripts/vehicle_controller.gd", "func _update_brake_lights()")
-
 
 	_check_contains_many("scripts/city_world.gd", [
 		"SIDEWALK_WIDTH", "crosswalk_offset", "divider_material.albedo_color",
@@ -200,9 +203,19 @@ func _check_store_economy() -> void:
 		return
 	var successful_checkout: Dictionary = economy.checkout()
 	_checks_run += 1
-	if not bool(successful_checkout["success"]) or economy.balance != 95 or int(economy.stock["water"]) != 7:
-		_failures.append("Successful checkout did not charge balance and reduce stock")
+	if not bool(successful_checkout["success"]) or economy.balance != 95 or int(economy.stock["water"]) != 7 or int(economy.inventory["water"]) != 1:
+		_failures.append("Successful checkout did not charge balance, reduce stock and add inventory")
 		return
+	var save_path := "user://store_economy_validation.json"
+	_checks_run += 1
+	if not economy.save_game(save_path):
+		_failures.append("Store economy could not write a save file")
+		return
+	var restored = economy_script.new()
+	_checks_run += 1
+	if not restored.load_game(save_path) or restored.balance != 95 or int(restored.stock["water"]) != 7 or int(restored.inventory["water"]) != 1:
+		_failures.append("Store economy did not restore saved balance, stock and inventory")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	economy.balance = 1
 	economy.add_to_basket("snack")
 	var failed_checkout: Dictionary = economy.checkout()
@@ -214,3 +227,13 @@ func _check_store_economy() -> void:
 	_checks_run += 1
 	if economy.add_to_basket("juice"):
 		_failures.append("Store allowed adding an out-of-stock product")
+	var invalid_path := "user://store_economy_invalid_save.json"
+	var invalid_file := FileAccess.open(invalid_path, FileAccess.WRITE)
+	if invalid_file != null:
+		invalid_file.store_string("{invalid json")
+		invalid_file.close()
+	var before_invalid_load: int = int(economy.balance)
+	_checks_run += 1
+	if economy.load_game(invalid_path) or economy.balance != before_invalid_load:
+		_failures.append("Invalid save data changed the current game state")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(invalid_path))
