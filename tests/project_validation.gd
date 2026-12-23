@@ -68,6 +68,7 @@ func _run_checks() -> void:
 	_check_contains("scripts/player_controller.gd", "func request_interaction()")
 	_check_contains("scripts/player_controller.gd", "store_economy.checkout()")
 	_check_contains("scripts/main.gd", "StoreStatus")
+	_check_contains("scripts/main.gd", "interaction_requested.connect(player.request_interaction)")
 	_check_contains("scripts/mobile_controls.gd", '_make_action_button("ДЕЙСТВИЕ")')
 	_check_contains("scripts/vehicle_controller.gd", "func _process_impact(incoming_velocity: Vector3)")
 	_check_contains("scripts/vehicle_controller.gd", "func _update_damage_visuals()")
@@ -106,7 +107,7 @@ func _run_checks() -> void:
 		"_joystick_radius * 0.12", "scale_factor"
 	])
 	_check_contains_many("scripts/main.gd", [
-		"request_vehicle_toggle", "GraphicsQuality.Quality.ULTRA",
+		"request_interaction", "GraphicsQuality.Quality.ULTRA",
 		"СОВМЕСТИМОСТЬ", "АВТО (ПО FPS)", "LOW_SAMPLES_TO_DOWNGRADE := 2",
 		"HIGH_SAMPLES_TO_UPGRADE := 4", "_auto_quality_enabled = index == 3",
 		"_set_active_quality", "_low_performance_samples = 0",

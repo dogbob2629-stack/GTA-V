@@ -46,7 +46,7 @@ func _ready() -> void:
 		touch_controls.look_changed.connect(player.apply_mobile_look)
 		touch_controls.sprint_changed.connect(player.set_mobile_sprint)
 		touch_controls.jump_requested.connect(player.request_mobile_jump)
-		touch_controls.interaction_requested.connect(player.request_vehicle_toggle)
+		touch_controls.interaction_requested.connect(player.request_interaction)
 		add_child(touch_controls)
 		player.mobile_control_enabled = true
 
