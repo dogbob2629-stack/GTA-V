@@ -346,6 +346,16 @@ func _build_building_facade(building_center: Vector3, width: float, height: floa
 	var awning_material := StandardMaterial3D.new()
 	awning_material.albedo_color = Color(0.72, 0.24, 0.12) if style == 2 else Color(0.12, 0.32, 0.48)
 	_add_box(Vector3(2.2, 0.12, 0.72), Vector3(building_center.x, ground_floor + 2.35, facade_front - 0.38), awning_material, false)
+	var rooftop_material := StandardMaterial3D.new()
+	rooftop_material.albedo_color = Color(0.28, 0.3, 0.32)
+	rooftop_material.metallic = 0.42
+	rooftop_material.roughness = 0.68
+	var rooftop_y := building_center.y + height / 2.0 + 0.42
+	var unit_count := 1 + style
+	for unit_index in range(unit_count):
+		var unit_x := building_center.x + (float(unit_index) - float(unit_count - 1) / 2.0) * 1.65
+		_add_box(Vector3(1.15, 0.72, 0.95), Vector3(unit_x, rooftop_y, building_center.z), rooftop_material, false)
+		_add_box(Vector3(0.82, 0.08, 0.68), Vector3(unit_x, rooftop_y + 0.4, building_center.z), trim_material, false)
 	var roof_trim := 0.28 if style == 2 else 0.16
 	_add_box(Vector3(width + 0.35, roof_trim, depth + 0.35), Vector3(building_center.x, building_center.y + height / 2.0 + roof_trim / 2.0, building_center.z), trim_material, false)
 	if style == 1:
