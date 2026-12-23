@@ -6,6 +6,19 @@ const MobileControls = preload("res://scripts/mobile_controls.gd")
 const GraphicsQuality = preload("res://scripts/graphics_quality.gd")
 const VehicleController = preload("res://scripts/vehicle_controller.gd")
 
+const PERFORMANCE_SAMPLE_SECONDS := 3.0
+const LOW_FPS_THRESHOLD := 28.0
+const HIGH_FPS_THRESHOLD := 52.0
+const LOW_SAMPLES_TO_DOWNGRADE := 2
+const HIGH_SAMPLES_TO_UPGRADE := 4
+
+var _auto_quality_enabled := true
+var _performance_sample_elapsed := 0.0
+var _performance_frame_count := 0
+var _low_performance_samples := 0
+var _high_performance_samples := 0
+var _active_quality := GraphicsQuality.Quality.ULTRA
+
 func _ready() -> void:
 	_build_environment()
 	var city := CityWorld.new()
@@ -35,7 +48,37 @@ func _ready() -> void:
 		player.mobile_control_enabled = true
 
 	_build_hud()
-	GraphicsQuality.apply_quality(self, GraphicsQuality.Quality.ULTRA)
+	GraphicsQuality.apply_quality(self, _active_quality)
+
+func _process(delta: float) -> void:
+	if not _auto_quality_enabled:
+		return
+	_performance_sample_elapsed += delta
+	_performance_frame_count += 1
+	if _performance_sample_elapsed < PERFORMANCE_SAMPLE_SECONDS:
+		return
+	var average_fps := float(_performance_frame_count) / _performance_sample_elapsed
+	_performance_sample_elapsed = 0.0
+	_performance_frame_count = 0
+	if average_fps < LOW_FPS_THRESHOLD:
+		_low_performance_samples += 1
+		_high_performance_samples = 0
+		if _low_performance_samples >= LOW_SAMPLES_TO_DOWNGRADE:
+			_set_active_quality(mini(_active_quality + 1, GraphicsQuality.Quality.COMPATIBILITY))
+			_low_performance_samples = 0
+	elif average_fps > HIGH_FPS_THRESHOLD:
+		_high_performance_samples += 1
+		_low_performance_samples = 0
+		if _high_performance_samples >= HIGH_SAMPLES_TO_UPGRADE:
+			_set_active_quality(maxi(_active_quality - 1, GraphicsQuality.Quality.ULTRA))
+			_high_performance_samples = 0
+	else:
+		_low_performance_samples = 0
+		_high_performance_samples = 0
+
+func _set_active_quality(quality: int) -> void:
+	_active_quality = clampi(quality, GraphicsQuality.Quality.ULTRA, GraphicsQuality.Quality.COMPATIBILITY)
+	GraphicsQuality.apply_quality(self, _active_quality)
 
 func _build_environment() -> void:
 	var environment_node := WorldEnvironment.new()
@@ -91,9 +134,17 @@ func _build_hud() -> void:
 	quality_picker.add_item("УЛЬТРА")
 	quality_picker.add_item("ВЫСОКОЕ")
 	quality_picker.add_item("СОВМЕСТИМОСТЬ")
-	quality_picker.select(GraphicsQuality.Quality.ULTRA)
+	quality_picker.add_item("АВТО (ПО FPS)")
+	quality_picker.select(3)
 	quality_picker.item_selected.connect(_on_graphics_quality_selected)
 	layer.add_child(quality_picker)
 
 func _on_graphics_quality_selected(index: int) -> void:
-	GraphicsQuality.apply_quality(self, index)
+	_auto_quality_enabled = index == 3
+	_low_performance_samples = 0
+	_high_performance_samples = 0
+	if _auto_quality_enabled:
+		_performance_sample_elapsed = 0.0
+		_performance_frame_count = 0
+	else:
+		_set_active_quality(index)
