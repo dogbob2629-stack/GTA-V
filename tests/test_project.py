@@ -176,6 +176,15 @@ class ProjectFoundationTests(unittest.TestCase):
         self.assertIn("city.interior_transition_requested.connect(player.teleport_to_position)", main)
         self.assertIn("func teleport_to_position(destination: Vector3)", player)
 
+    def test_demo_store_interior_has_stocked_shelves_checkout_and_signage(self):
+        world = (ROOT / "scripts/city_world.gd").read_text(encoding="utf-8")
+        self.assertIn("var product_materials: Array[StandardMaterial3D] = []", world)
+        self.assertIn("for product_index in range(3)", world)
+        self.assertIn("StoreInteriorSign", world)
+        self.assertIn('store_sign.text = "MINI MARKET"', world)
+        self.assertIn("display_material.emission_enabled = true", world)
+        self.assertIn("interior_origin + Vector3(1.25, 1.38, -2.56)", world)
+
     def test_player_uses_third_person_spring_arm_camera(self):
         player = (ROOT / "scripts/player_controller.gd").read_text(encoding="utf-8")
         self.assertIn("var camera_rig: SpringArm3D", player)
