@@ -75,7 +75,7 @@ func _build_sidewalks() -> void:
 	for index in range(BLOCKS_PER_SIDE + 1):
 		var offset := -span / 2.0 + float(index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
 		for side in [-1.0, 1.0]:
-			var edge_offset := offset + side * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
+			var edge_offset: float = offset + float(side) * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
 			_add_box(Vector3(SIDEWALK_WIDTH, SIDEWALK_HEIGHT, road_length), Vector3(edge_offset, 0.13, 0), sidewalk_material, false)
 			_add_box(Vector3(road_length, SIDEWALK_HEIGHT, SIDEWALK_WIDTH), Vector3(0, 0.13, edge_offset), sidewalk_material, false)
 
@@ -120,7 +120,7 @@ func _build_street_lights() -> void:
 	for index in range(BLOCKS_PER_SIDE + 1):
 		var road_offset := -span / 2.0 + float(index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
 		for side in [-1.0, 1.0]:
-			var x := road_offset + side * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH * 0.65)
+			var x: float = road_offset + float(side) * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH * 0.65)
 			for segment in range(BLOCKS_PER_SIDE):
 				var z := -span / 2.0 + float(segment) * (BLOCK_SIZE + ROAD_WIDTH) + (BLOCK_SIZE + ROAD_WIDTH) / 2.0
 				_add_box(Vector3(0.16, 5.2, 0.16), Vector3(x, 2.6, z), pole_material, false)
@@ -146,7 +146,7 @@ func _build_street_furniture() -> void:
 	for road_index in range(BLOCKS_PER_SIDE + 1):
 		var road_offset := -span / 2.0 + float(road_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
 		for side in [-1.0, 1.0]:
-			var sidewalk_x := road_offset + side * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
+			var sidewalk_x: float = road_offset + float(side) * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
 			for segment in range(BLOCKS_PER_SIDE):
 				var segment_center := -span / 2.0 + float(segment) * (BLOCK_SIZE + ROAD_WIDTH) + (BLOCK_SIZE + ROAD_WIDTH) / 2.0
 				var bench_z := segment_center + 4.0
@@ -169,7 +169,7 @@ func _build_bus_stops() -> void:
 	for road_index in range(BLOCKS_PER_SIDE + 1):
 		var road_offset := -span / 2.0 + float(road_index) * (BLOCK_SIZE + ROAD_WIDTH) + ROAD_WIDTH / 2.0
 		for side in [-1.0, 1.0]:
-			var stop_x := road_offset + side * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
+			var stop_x: float = road_offset + float(side) * (ROAD_WIDTH / 2.0 + SIDEWALK_WIDTH / 2.0)
 			for segment in range(BLOCKS_PER_SIDE):
 				var segment_center := -span / 2.0 + float(segment) * (BLOCK_SIZE + ROAD_WIDTH) + (BLOCK_SIZE + ROAD_WIDTH) / 2.0
 				var stop_z := segment_center - 7.0
@@ -402,7 +402,7 @@ func _build_building_facade(building_center: Vector3, width: float, height: floa
 	var product_material := StandardMaterial3D.new()
 	product_material.albedo_color = [Color(0.82, 0.28, 0.12), Color(0.16, 0.48, 0.32), Color(0.82, 0.66, 0.2)][style]
 	for display_side in [-1.0, 1.0]:
-		var display_x := building_center.x + display_side * 2.15
+		var display_x: float = building_center.x + float(display_side) * 2.15
 		_add_box(Vector3(1.65, 1.75, 0.1), Vector3(display_x, ground_floor + 1.35, facade_front - 0.015), display_glass, false)
 		_add_box(Vector3(1.78, 0.1, 0.18), Vector3(display_x, ground_floor + 0.48, facade_front - 0.09), display_frame, false)
 		_add_box(Vector3(1.78, 0.1, 0.18), Vector3(display_x, ground_floor + 2.22, facade_front - 0.09), display_frame, false)
