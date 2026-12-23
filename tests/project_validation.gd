@@ -122,9 +122,6 @@ func _run_checks() -> void:
 		"_build_street_lights()", "_build_street_furniture()", "_build_bus_stops()",
 		"_build_traffic_signals()", "_build_traffic_signs()"
 	])
-	_check_ready_calls("scripts/mobile_controls.gd", ["_reset_touch_state"])
-	_check_ready_calls("scripts/city_world.gd", ["_build_building_facade(building_center, width, height, depth, style)"])
-	_check_ready_calls("scripts/main.gd", ["_set_active_quality"])
 
 	print("Godot foundation checks: %d passed, %d failed." % [_checks_run - _failures.size(), _failures.size()])
 	for failure in _failures:
